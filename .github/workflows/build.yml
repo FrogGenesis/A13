@@ -1,0 +1,46 @@
+name: Build A13 Minimal Linux
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libncurses-dev bc cpio unzip rsync wget python3 libssl-dev flex bison file
+
+      - name: Clone Buildroot
+        run: |
+          git clone --depth 1 --branch 2024.02.8 https://github.com/buildroot/buildroot.git
+
+      - name: Cache Buildroot downloads
+        uses: actions/cache@v4
+        with:
+          path: buildroot/dl
+          key: br-dl-a13-v1
+          restore-keys: br-dl-
+
+      - name: Prepare and Build
+        run: |
+          chmod +x board/a13/post-build.sh
+          cd buildroot
+          make BR2_DEFCONFIG=../configs/a13_defconfig defconfig
+          make -j$(nproc)
+
+      - name: Upload images
+        uses: actions/upload-artifact@v4
+        with:
+          name: a13-minimal-linux
+          path: |
+            buildroot/output/images/sdcard.img
+            buildroot/output/images/u-boot-sunxi-with-spl.bin
+            buildroot/output/images/zImage
+            buildroot/output/images/sun5i-a13-olinuxino.dtb

@@ -33,6 +33,8 @@ jobs:
           chmod +x board/a13/post-build.sh
           cd buildroot
           make BR2_DEFCONFIG=../configs/a13_defconfig defconfig
+          make linux-extract
+          cp ../board/a13/sun5i-a13-tablet-800x480.dts output/build/linux-6.6.63/arch/arm/boot/dts/allwinner/sun5i-a13-tablet-800x480.dts
           make -j$(nproc)
 
       - name: Upload images
@@ -43,4 +45,4 @@ jobs:
             buildroot/output/images/sdcard.img
             buildroot/output/images/u-boot-sunxi-with-spl.bin
             buildroot/output/images/zImage
-            buildroot/output/images/sun5i-a13-olinuxino.dtb
+            buildroot/output/images/sun5i-a13-tablet-800x480.dtb

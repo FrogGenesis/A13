@@ -87,6 +87,11 @@
 		allwinner,drive = <SUN4I_PINCTRL_10_MA>;
 		allwinner,pull = <SUN4I_PINCTRL_NO_PULL>;
 	};
+
+	uart0_custom_pins: uart0-custom-pins {
+		pins = "PG3", "PG4";
+		function = "uart0";
+	};
 };
 
 &pwm {
@@ -109,7 +114,7 @@
 
 &uart0 {
 	pinctrl-names = "default";
-	pinctrl-0 = <&uart0_pe_pins>;
+	pinctrl-0 = <&uart0_custom_pins>;
 	status = "okay";
 };
 

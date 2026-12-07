@@ -11,10 +11,11 @@
 
 	aliases {
 		serial0 = &uart0;
+		serial1 = &uart1;
 	};
 
 	chosen {
-		stdout-path = "serial0:115200n8";
+		stdout-path = "serial1:115200n8";
 	};
 
 	backlight: backlight {
@@ -34,11 +35,11 @@
 			hactive = <800>;
 			vactive = <480>;
 			hsync-len = <48>;
-			hback-porch = <2>;
-			hfront-porch = <830>;
+			hback-porch = <50>;
+			hfront-porch = <30>;
 			vsync-len = <3>;
 			vback-porch = <32>;
-			vfront-porch = <1015>;
+			vfront-porch = <535>;
 			hsync-active = <0>;
 			vsync-active = <0>;
 			de-active = <1>;
@@ -87,11 +88,6 @@
 		allwinner,drive = <SUN4I_PINCTRL_10_MA>;
 		allwinner,pull = <SUN4I_PINCTRL_NO_PULL>;
 	};
-
-	uart0_custom_pins: uart0-custom-pins {
-		pins = "PG3", "PG4";
-		function = "uart0";
-	};
 };
 
 &pwm {
@@ -112,9 +108,9 @@
 	};
 };
 
-&uart0 {
+&uart1 {
 	pinctrl-names = "default";
-	pinctrl-0 = <&uart0_custom_pins>;
+	pinctrl-0 = <&uart1_pg_pins>;
 	status = "okay";
 };
 

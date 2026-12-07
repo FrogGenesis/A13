@@ -34,6 +34,7 @@ jobs:
           cd buildroot
           make BR2_DEFCONFIG=../configs/a13_defconfig defconfig
           make linux-extract
+          grep -nE "(i2c0|mmc0|uart0|lcd|rgb).*pins" output/build/linux-6.6.63/arch/arm/boot/dts/allwinner/sun5i*.dts* || true
           cp ../board/a13/sun5i-a13-tablet-800x480.dts output/build/linux-6.6.63/arch/arm/boot/dts/allwinner/sun5i-a13-tablet-800x480.dts
 
           set +e

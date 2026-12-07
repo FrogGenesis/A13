@@ -29,17 +29,19 @@
 	panel: panel {
 		compatible = "panel-dpi";
 		backlight = <&backlight>;
+		width-mm = <154>;
+		height-mm = <86>;
 
 		panel-timing {
-			clock-frequency = <39000000>;
+			clock-frequency = <33000000>;
 			hactive = <800>;
 			vactive = <480>;
-			hsync-len = <48>;
-			hback-porch = <50>;
-			hfront-porch = <30>;
-			vsync-len = <3>;
-			vback-porch = <32>;
-			vfront-porch = <535>;
+			hsync-len = <20>;
+			hback-porch = <46>;
+			hfront-porch = <210>;
+			vsync-len = <10>;
+			vback-porch = <23>;
+			vfront-porch = <22>;
 			hsync-active = <0>;
 			vsync-active = <0>;
 			de-active = <1>;
@@ -69,6 +71,45 @@
 		interrupts = <0>;
 		interrupt-controller;
 		#interrupt-cells = <1>;
+
+		regulators {
+			x-powers,dcdc-freq = <1500>;
+
+			reg_dcdc2: dcdc2 {
+				regulator-name = "vdd-cpu";
+				regulator-min-microvolt = <1000000>;
+				regulator-max-microvolt = <1400000>;
+				regulator-always-on;
+			};
+
+			reg_dcdc3: dcdc3 {
+				regulator-name = "vdd-int-dll";
+				regulator-min-microvolt = <1000000>;
+				regulator-max-microvolt = <1400000>;
+				regulator-always-on;
+			};
+
+			reg_ldo2: ldo2 {
+				regulator-name = "avcc";
+				regulator-min-microvolt = <2800000>;
+				regulator-max-microvolt = <3300000>;
+				regulator-always-on;
+			};
+
+			reg_ldo3: ldo3 {
+				regulator-name = "vdd-rtc";
+				regulator-min-microvolt = <3000000>;
+				regulator-max-microvolt = <3000000>;
+				regulator-always-on;
+			};
+
+			reg_ldo4: ldo4 {
+				regulator-name = "vcc-pd";
+				regulator-min-microvolt = <1800000>;
+				regulator-max-microvolt = <3300000>;
+				regulator-always-on;
+			};
+		};
 	};
 };
 

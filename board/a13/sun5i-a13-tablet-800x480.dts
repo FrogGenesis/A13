@@ -31,6 +31,8 @@
 		backlight = <&backlight>;
 		width-mm = <154>;
 		height-mm = <86>;
+		bus-format = "rgb666";
+		bits-per-pixel = <18>;
 
 		panel-timing {
 			clock-frequency = <33000000>;
@@ -107,6 +109,7 @@
 				regulator-name = "vcc-pd";
 				regulator-min-microvolt = <1800000>;
 				regulator-max-microvolt = <3300000>;
+				regulator-boot-on;
 				regulator-always-on;
 			};
 		};

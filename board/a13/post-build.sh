@@ -4,6 +4,9 @@ set -e
 TARGET_DIR="$1"
 BOARD_DIR="$(dirname "$0")"
 IMAGES_DIR="${BINARIES_DIR:-$TARGET_DIR/../images}"
+HOST_BIN="$(cd "$TARGET_DIR/../host/bin" 2>/dev/null && pwd || true)"
+
+[ -n "$HOST_BIN" ] && export PATH="$HOST_BIN:$PATH"
 
 # Добавляем консоль на экран (tty1) в дополнение к serial getty (настраивается через BR2_TARGET_GENERIC_GETTY_PORT)
 if [ -f "$TARGET_DIR/etc/inittab" ]; then

@@ -2,9 +2,17 @@
 set -e
 
 TARGET_DIR="$1"
+BOARD_DIR="$(dirname "$0")"
+IMAGES_DIR="${BINARIES_DIR:-$TARGET_DIR/../images}"
 
 # Добавляем консоль на экран (tty1) в дополнение к serial getty (настраивается через BR2_TARGET_GENERIC_GETTY_PORT)
 if [ -f "$TARGET_DIR/etc/inittab" ]; then
     grep -q "^tty1::" "$TARGET_DIR/etc/inittab" || \
         echo "tty1::respawn:/sbin/getty -L tty1 0 vt100" >> "$TARGET_DIR/etc/inittab"
+fi
+
+# Собираем boot.scr из boot.cmd в каталог образов для genimage
+if [ -f "$BOARD_DIR/boot.cmd" ]; then
+    mkdir -p "$IMAGES_DIR"
+    mkimage -A arm -O linux -T script -C none -d "$BOARD_DIR/boot.cmd" "$IMAGES_DIR/boot.scr"
 fi

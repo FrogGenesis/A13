@@ -2,33 +2,31 @@ name: Build A13 Minimal Linux
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main ]
 
 jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
-      - name: Checkout repository
+- name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install build dependencies
+- name: Install build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential libncurses-dev bc cpio unzip rsync wget python3 libssl-dev flex bison file
 
-      - name: Clone Buildroot
+- name: Clone Buildroot
         run: |
           git clone --depth 1 --branch 2024.02.8 https://github.com/buildroot/buildroot.git
 
-      - name: Cache Buildroot downloads
+- name: Cache Buildroot downloads
         uses: actions/cache@v4
         with:
           path: buildroot/dl
           key: br-dl-a13-v2
           restore-keys: br-dl-
 
-      - name: Prepare and Build
+- name: Prepare and Build
         run: |
           chmod +x "$GITHUB_WORKSPACE/board/a13/post-build.sh"
           cd buildroot
@@ -61,7 +59,7 @@ jobs:
             exit "$rc"
           fi
 
-      - name: Upload sun5i dtsi files
+- name: Upload sun5i dtsi files
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -70,7 +68,7 @@ jobs:
             buildroot/output/build/linux-6.6.63/arch/arm/boot/dts/allwinner/sun5i.dtsi
             buildroot/output/build/linux-6.6.63/arch/arm/boot/dts/allwinner/sun5i-a13.dtsi
 
-      - name: Upload images
+- name: Upload images
         uses: actions/upload-artifact@v4
         with:
           name: a13-minimal-linux

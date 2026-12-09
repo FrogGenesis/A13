@@ -23,7 +23,7 @@
 		regulator-name = "vcc-lcd";
 		regulator-min-microvolt = <3300000>;
 		regulator-max-microvolt = <3300000>;
-		gpio = <&axp209 0 GPIO_ACTIVE_HIGH>;
+		gpio = <&axp_gpio 0 GPIO_ACTIVE_HIGH>;
 		enable-active-high;
 		regulator-boot-on;
 		regulator-always-on;
@@ -34,7 +34,7 @@
 		regulator-name = "bl-en";
 		regulator-min-microvolt = <3300000>;
 		regulator-max-microvolt = <3300000>;
-		gpio = <&axp209 1 GPIO_ACTIVE_HIGH>;
+		gpio = <&axp_gpio 1 GPIO_ACTIVE_HIGH>;
 		enable-active-high;
 		regulator-boot-on;
 		regulator-always-on;
@@ -96,8 +96,12 @@
 		interrupts = <0>;
 		interrupt-controller;
 		#interrupt-cells = <1>;
-		gpio-controller;
-		#gpio-cells = <2>;
+
+		axp_gpio: gpio {
+			compatible = "x-powers,axp209-gpio";
+			gpio-controller;
+			#gpio-cells = <2>;
+		};
 
 		regulators {
 			x-powers,dcdc-freq = <1500>;
@@ -126,7 +130,7 @@
 			reg_ldo3: ldo3 {
 				regulator-name = "vdd-rtc";
 				regulator-min-microvolt = <3000000>;
-				regulator-max-microvolt = <3000000>;
+				regulator-max-microvolt = <3300000>;
 				regulator-always-on;
 			};
 

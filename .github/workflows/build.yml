@@ -30,16 +30,24 @@ jobs:
 
       - name: Prepare and Build
         run: |
-          chmod +x board/a13/post-build.sh
+          chmod +x "$GITHUB_WORKSPACE/board/a13/post-build.sh"
           cd buildroot
-          make BR2_DEFCONFIG=../configs/a13_defconfig defconfig
-          make linux-extract
+          make BR2_DEFCONFIG="$GITHUB_WORKSPACE/configs/a13_defconfig" defconfig
+
+          ./scripts/config --set-str BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES "$GITHUB_WORKSPACE/board/a13/linux.fragment"
+          make olddefconfig
+          make linux-dirclean
+          make linux-configure
 
           echo "================ SUN5I DTSI PINS & NODES ================"
           grep -n -C 5 -E "(uart0|i2c0|mmc0|tcon0|lcd|pwm|axp209)" output/build/linux-6.6.63/arch/arm/boot/dts/allwinner/sun5i*.dtsi || true
           echo "========================================================="
 
-          cp ../board/a13/sun5i-a13-tablet-800x480.dts output/build/linux-6.6.63/arch/arm/boot/dts/allwinner/sun5i-a13-tablet-800x480.dts
+          cp "$GITHUB_WORKSPACE/board/a13/sun5i-a13-tablet-800x480.dts" output/build/linux-6.6.63/arch/arm/boot/dts/allwinner/sun5i-a13-tablet-800x480.dts
+
+          echo "================ KERNEL CONFIG AXP20X GPIO ================"
+          grep -E "CONFIG_GPIO_AXP20X|CONFIG_REGULATOR_AXP20X|CONFIG_MFD_AXP20X" output/build/linux-6.6.63/.config || true
+          echo "========================================================="
 
           set +e
           make -j$(nproc) > build.log 2>&1

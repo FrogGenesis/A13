@@ -34,7 +34,7 @@ jobs:
           cd buildroot
           make BR2_DEFCONFIG="$GITHUB_WORKSPACE/configs/a13_defconfig" defconfig
 
-          ./scripts/config --set-str BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES "$GITHUB_WORKSPACE/board/a13/linux.fragment"
+          sed -i "s|^BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES=.*|BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES=\"$GITHUB_WORKSPACE/board/a13/linux.fragment\"|" .config
           make olddefconfig
           make linux-dirclean
           make linux-configure

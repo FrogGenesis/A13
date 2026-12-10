@@ -1,197 +1,365 @@
 /dts-v1/;
+
 #include "sun5i-a13.dtsi"
+
 #include "sunxi-common-regulators.dtsi"
 
+
 #include <dt-bindings/gpio/gpio.h>
+
 #include <dt-bindings/pinctrl/sun4i-a10.h>
 
+
 / {
-	model = "Allwinner A13 800x480 Tablet";
-	compatible = "allwinner,sun5i-a13";
 
-	aliases {
-		serial0 = &uart0;
-		serial1 = &uart1;
-	};
+model = "Allwinner A13 800x480 Tablet";
 
-	chosen {
-		stdout-path = "serial1:115200n8";
-	};
+compatible = "allwinner,sun5i-a13";
 
-	reg_lcd_power: lcd-power {
-		compatible = "regulator-fixed";
-		regulator-name = "vcc-lcd";
-		regulator-min-microvolt = <3300000>;
-		regulator-max-microvolt = <3300000>;
-		gpio = <&axp_gpio 0 GPIO_ACTIVE_HIGH>;
-		enable-active-high;
-		regulator-boot-on;
-		regulator-always-on;
-	};
 
-	reg_bl_en: bl-en {
-		compatible = "regulator-fixed";
-		regulator-name = "bl-en";
-		regulator-min-microvolt = <3300000>;
-		regulator-max-microvolt = <3300000>;
-		gpio = <&axp_gpio 1 GPIO_ACTIVE_HIGH>;
-		enable-active-high;
-		regulator-boot-on;
-		regulator-always-on;
-	};
+aliases {
 
-	backlight: backlight {
-		compatible = "pwm-backlight";
-		pwms = <&pwm 0 100000 0>;
-		power-supply = <&reg_bl_en>;
-		brightness-levels = <0 16 32 64 128 255>;
-		default-brightness-level = ;
-		status = "okay";
-	};
+serial0 = &uart0;
 
-	panel: panel {
-		compatible = "panel-dpi";
-		power-supply = <&reg_lcd_power>;
-		backlight = <&backlight>;
-		width-mm = <198>;
-		height-mm = <112>;
+serial1 = &uart1;
 
-		panel-timing {
-			clock-frequency = <33300000>;
-			hactive = <800>;
-			vactive = <480>;
-			hsync-len = <1>;
-			hback-porch = <46>;
-			hfront-porch = <210>;
-			vsync-len = <1>;
-			vback-porch = <23>;
-			vfront-porch = <22>;
-			hsync-active = <0>;
-			vsync-active = <0>;
-			de-active = <1>;
-			pixelclk-active = <0>;
-		};
-
-		port {
-			panel_in: endpoint {
-				remote-endpoint = <&tcon0_out_panel>;
-				bus-format = <0x1009>; /* MEDIA_BUS_FMT_RGB666_1X18 */
-			};
-		};
-	};
 };
+
+
+chosen {
+
+stdout-path = "serial1:115200n8";
+
+};
+
+
+reg_lcd_power: lcd-power {
+
+compatible = "regulator-fixed";
+
+regulator-name = "vcc-lcd";
+
+regulator-min-microvolt = <3300000>;
+
+regulator-max-microvolt = <3300000>;
+
+gpio = <&axp_gpio 0 GPIO_ACTIVE_HIGH>;
+
+enable-active-high;
+
+regulator-boot-on;
+
+regulator-always-on;
+
+};
+
+
+reg_bl_en: bl-en {
+
+compatible = "regulator-fixed";
+
+regulator-name = "bl-en";
+
+regulator-min-microvolt = <3300000>;
+
+regulator-max-microvolt = <3300000>;
+
+gpio = <&axp_gpio 1 GPIO_ACTIVE_HIGH>;
+
+enable-active-high;
+
+regulator-boot-on;
+
+regulator-always-on;
+
+};
+
+
+backlight: backlight {
+
+compatible = "pwm-backlight";
+
+pwms = <&pwm 0 100000 0>;
+
+power-supply = <&reg_bl_en>;
+
+brightness-levels = <0 16 32 64 128 255>;
+
+default-brightness-level = <4>;
+
+status = "okay";
+
+};
+
+
+panel: panel {
+
+compatible = "panel-dpi";
+
+power-supply = <&reg_lcd_power>;
+
+backlight = <&backlight>;
+
+width-mm = <198>;
+
+height-mm = <112>;
+
+
+panel-timing {
+
+clock-frequency = <33300000>;
+
+hactive = <800>;
+
+vactive = <480>;
+
+hsync-len = <1>;
+
+hback-porch = <46>;
+
+hfront-porch = <210>;
+
+vsync-len = <1>;
+
+vback-porch = <23>;
+
+vfront-porch = <22>;
+
+hsync-active = <0>;
+
+vsync-active = <0>;
+
+de-active = <1>;
+
+pixelclk-active = <0>;
+
+};
+
+
+port {
+
+panel_in: endpoint {
+
+remote-endpoint = <&tcon0_out_panel>;
+
+bus-format = <0x1009>; /* MEDIA_BUS_FMT_RGB666_1X18 */
+
+};
+
+};
+
+};
+
+};
+
 
 &be0 {
-	status = "okay";
+
+status = "okay";
+
 };
+
 
 &i2c0 {
-	pinctrl-names = "default";
-	pinctrl-0 = <&i2c0_pins>;
-	status = "okay";
 
-	axp209: pmic@34 {
-		compatible = "x-powers,axp209";
-		reg = <0x34>;
-		interrupts = <0>;
-		interrupt-controller;
-		#interrupt-cells = <1>;
+pinctrl-names = "default";
 
-		axp_gpio: gpio {
-			compatible = "x-powers,axp209-gpio";
-			gpio-controller;
-			#gpio-cells = <2>;
-		};
+pinctrl-0 = <&i2c0_pins>;
 
-		regulators {
-			x-powers,dcdc-freq = <1500>;
+status = "okay";
 
-			reg_dcdc2: dcdc2 {
-				regulator-name = "vdd-cpu";
-				regulator-min-microvolt = <1000000>;
-				regulator-max-microvolt = <1400000>;
-				regulator-always-on;
-			};
 
-			reg_dcdc3: dcdc3 {
-				regulator-name = "vdd-int-dll";
-				regulator-min-microvolt = <1000000>;
-				regulator-max-microvolt = <1400000>;
-				regulator-always-on;
-			};
+axp209: pmic@34 {
 
-			reg_ldo2: ldo2 {
-				regulator-name = "avcc";
-				regulator-min-microvolt = <2800000>;
-				regulator-max-microvolt = <3300000>;
-				regulator-always-on;
-			};
+compatible = "x-powers,axp209";
 
-			reg_ldo3: ldo3 {
-				regulator-name = "vdd-rtc";
-				regulator-min-microvolt = <3000000>;
-				regulator-max-microvolt = <3300000>;
-				regulator-always-on;
-			};
+reg = <0x34>;
 
-			reg_ldo4: ldo4 {
-				regulator-name = "vcc-pd";
-				regulator-min-microvolt = <3300000>;
-				regulator-max-microvolt = <3300000>;
-				regulator-boot-on;
-				regulator-always-on;
-			};
-		};
-	};
+interrupts = <0>;
+
+interrupt-controller;
+
+#interrupt-cells = <1>;
+
+
+axp_gpio: gpio {
+
+compatible = "x-powers,axp209-gpio";
+
+gpio-controller;
+
+#gpio-cells = <2>;
+
 };
+
+
+regulators {
+
+x-powers,dcdc-freq = <1500>;
+
+
+reg_dcdc2: dcdc2 {
+
+regulator-name = "vdd-cpu";
+
+regulator-min-microvolt = <1000000>;
+
+regulator-max-microvolt = <1400000>;
+
+regulator-always-on;
+
+};
+
+
+reg_dcdc3: dcdc3 {
+
+regulator-name = "vdd-int-dll";
+
+regulator-min-microvolt = <1000000>;
+
+regulator-max-microvolt = <1400000>;
+
+regulator-always-on;
+
+};
+
+
+reg_ldo2: ldo2 {
+
+regulator-name = "avcc";
+
+regulator-min-microvolt = <2800000>;
+
+regulator-max-microvolt = <3300000>;
+
+regulator-always-on;
+
+};
+
+
+reg_ldo3: ldo3 {
+
+regulator-name = "vdd-rtc";
+
+regulator-min-microvolt = <3000000>;
+
+regulator-max-microvolt = <3300000>;
+
+regulator-always-on;
+
+};
+
+
+reg_ldo4: ldo4 {
+
+regulator-name = "vcc-pd";
+
+regulator-min-microvolt = <3300000>;
+
+regulator-max-microvolt = <3300000>;
+
+regulator-boot-on;
+
+regulator-always-on;
+
+};
+
+};
+
+};
+
+};
+
 
 &mmc0 {
-	pinctrl-names = "default";
-	pinctrl-0 = <&mmc0_pins>;
-	vmmc-supply = <&reg_vcc3v3>;
-	bus-width = ;
-	broken-cd;
-	status = "okay";
+
+pinctrl-names = "default";
+
+pinctrl-0 = <&mmc0_pins>;
+
+vmmc-supply = <&reg_vcc3v3>;
+
+bus-width = <4>;
+
+broken-cd;
+
+status = "okay";
+
 };
+
 
 &pio {
-	pwm0_pb2_pin: pwm0@0 {
-		allwinner,pins = "PB2";
-		allwinner,function = "pwm";
-		allwinner,drive = <SUN4I_PINCTRL_10_MA>;
-		allwinner,pull = <SUN4I_PINCTRL_NO_PULL>;
-	};
+
+pwm0_pb2_pin: pwm0@0 {
+
+allwinner,pins = "PB2";
+
+allwinner,function = "pwm";
+
+allwinner,drive = <SUN4I_PINCTRL_10_MA>;
+
+allwinner,pull = <SUN4I_PINCTRL_NO_PULL>;
+
 };
+
+};
+
 
 &pwm {
-	pinctrl-names = "default";
-	pinctrl-0 = <&pwm0_pb2_pin>;
-	status = "okay";
+
+pinctrl-names = "default";
+
+pinctrl-0 = <&pwm0_pb2_pin>;
+
+status = "okay";
+
 };
+
 
 &tcon0 {
-	pinctrl-names = "default";
-	pinctrl-0 = <&lcd_rgb666_pins>;
-	status = "okay";
+
+pinctrl-names = "default";
+
+pinctrl-0 = <&lcd_rgb666_pins>;
+
+status = "okay";
+
 };
+
 
 &tcon0_out {
-	tcon0_out_panel: endpoint {
-		remote-endpoint = <&panel_in>;
-	};
+
+tcon0_out_panel: endpoint {
+
+remote-endpoint = <&panel_in>;
+
 };
+
+};
+
 
 &uart1 {
-	pinctrl-names = "default";
-	pinctrl-0 = <&uart1_pg_pins>;
-	status = "okay";
+
+pinctrl-names = "default";
+
+pinctrl-0 = <&uart1_pg_pins>;
+
+status = "okay";
+
 };
+
 
 &usb_otg {
-	dr_mode = "otg";
-	status = "okay";
+
+dr_mode = "otg";
+
+status = "okay";
+
 };
 
+
 &usbphy {
-	status = "okay";
+
+status = "okay";
+
 };

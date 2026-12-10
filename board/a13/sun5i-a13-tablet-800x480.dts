@@ -43,13 +43,14 @@
 	backlight: backlight {
 		compatible = "pwm-backlight";
 		pwms = <&pwm 0 100000 0>;
+		power-supply = <&reg_bl_en>;
 		brightness-levels = <0 16 32 64 128 255>;
-		default-brightness-level = <4>;
+		default-brightness-level = ;
 		status = "okay";
 	};
 
 	panel: panel {
-		compatible = "olimex,lcd-olinuxino-7";
+		compatible = "panel-dpi";
 		power-supply = <&reg_lcd_power>;
 		backlight = <&backlight>;
 		width-mm = <198>;
@@ -68,12 +69,13 @@
 			hsync-active = <0>;
 			vsync-active = <0>;
 			de-active = <1>;
-			pixelclk-active = <1>;
+			pixelclk-active = <0>;
 		};
 
 		port {
 			panel_in: endpoint {
 				remote-endpoint = <&tcon0_out_panel>;
+				bus-format = <0x1009>; /* MEDIA_BUS_FMT_RGB666_1X18 */
 			};
 		};
 	};
@@ -147,17 +149,12 @@
 	pinctrl-names = "default";
 	pinctrl-0 = <&mmc0_pins>;
 	vmmc-supply = <&reg_vcc3v3>;
-	bus-width = <4>;
+	bus-width = ;
 	broken-cd;
 	status = "okay";
 };
 
 &pio {
-	vcc-pb-supply = <&reg_vcc3v3>;
-	vcc-pd-supply = <&reg_ldo4>;
-	vcc-pf-supply = <&reg_vcc3v3>;
-	vcc-pg-supply = <&reg_vcc3v3>;
-
 	pwm0_pb2_pin: pwm0@0 {
 		allwinner,pins = "PB2";
 		allwinner,function = "pwm";

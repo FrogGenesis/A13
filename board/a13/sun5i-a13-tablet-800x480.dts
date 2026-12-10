@@ -43,19 +43,17 @@
 	backlight: backlight {
 		compatible = "pwm-backlight";
 		pwms = <&pwm 0 100000 0>;
-		power-supply = <&reg_bl_en>;
 		brightness-levels = <0 16 32 64 128 255>;
 		default-brightness-level = <4>;
 		status = "okay";
 	};
 
 	panel: panel {
-		compatible = "panel-dpi";
+		compatible = "olimex,lcd-olinuxino-7";
 		power-supply = <&reg_lcd_power>;
 		backlight = <&backlight>;
 		width-mm = <198>;
 		height-mm = <112>;
-		bus-format = <0x1009>;
 
 		panel-timing {
 			clock-frequency = <33300000>;
@@ -155,6 +153,11 @@
 };
 
 &pio {
+	vcc-pb-supply = <&reg_vcc3v3>;
+	vcc-pd-supply = <&reg_ldo4>;
+	vcc-pf-supply = <&reg_vcc3v3>;
+	vcc-pg-supply = <&reg_vcc3v3>;
+
 	pwm0_pb2_pin: pwm0@0 {
 		allwinner,pins = "PB2";
 		allwinner,function = "pwm";

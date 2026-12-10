@@ -55,6 +55,7 @@
 		backlight = <&backlight>;
 		width-mm = <198>;
 		height-mm = <112>;
+		bus-format = <0x1009>;
 
 		panel-timing {
 			clock-frequency = <33300000>;
@@ -69,13 +70,12 @@
 			hsync-active = <0>;
 			vsync-active = <0>;
 			de-active = <1>;
-			pixelclk-active = <0>;
+			pixelclk-active = <1>;
 		};
 
 		port {
 			panel_in: endpoint {
 				remote-endpoint = <&tcon0_out_panel>;
-				bus-format = <0x1009>; /* MEDIA_BUS_FMT_RGB666_1X18 */
 			};
 		};
 	};

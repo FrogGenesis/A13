@@ -43,7 +43,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/board/a13/sun5i-a13-tablet-800x480.dts" output/build/linux-6.6.63/arch/arm/boot/dts/allwinner/sun5i-a13-tablet-800x480.dts
 
           echo "================ KERNEL CONFIG AXP20X GPIO ================"
-          grep -E "CONFIG_GPIO_AXP20X|CONFIG_REGULATOR_AXP20X|CONFIG_MFD_AXP20X" output/build/linux-6.6.63/.config || true
+          grep -E "CONFIG_PINCTRL_AXP209|CONFIG_GPIO_AXP20X|CONFIG_REGULATOR_AXP20X|CONFIG_MFD_AXP20X" output/build/linux-6.6.63/.config || true
           echo "========================================================="
 
           set +e

@@ -81,8 +81,6 @@ compatible = "pwm-backlight";
 
 pwms = <&pwm 0 100000 0>;
 
-power-supply = <&reg_bl_en>;
-
 brightness-levels = <0 16 32 64 128 255>;
 
 default-brightness-level = <4>;
@@ -100,30 +98,34 @@ power-supply = <&reg_lcd_power>;
 
 backlight = <&backlight>;
 
-width-mm = <198>;
+width-mm = <154>;
 
-height-mm = <112>;
+height-mm = <86>;
+
+bus-format = "rgb666";
+
+bits-per-pixel = <18>;
 
 
 panel-timing {
 
-clock-frequency = <33300000>;
+clock-frequency = <39000000>;
 
 hactive = <800>;
 
 vactive = <480>;
 
-hsync-len = <1>;
+hsync-len = <48>;
 
-hback-porch = <46>;
+hback-porch = <50>;
 
-hfront-porch = <210>;
+hfront-porch = <30>;
 
-vsync-len = <1>;
+vsync-len = <3>;
 
-vback-porch = <23>;
+vback-porch = <32>;
 
-vfront-porch = <22>;
+vfront-porch = <535>;
 
 hsync-active = <0>;
 
@@ -141,8 +143,6 @@ port {
 panel_in: endpoint {
 
 remote-endpoint = <&tcon0_out_panel>;
-
-bus-format = <0x1009>; /* MEDIA_BUS_FMT_RGB666_1X18 */
 
 };
 
@@ -254,7 +254,7 @@ reg_ldo4: ldo4 {
 
 regulator-name = "vcc-pd";
 
-regulator-min-microvolt = <3300000>;
+regulator-min-microvolt = <1800000>;
 
 regulator-max-microvolt = <3300000>;
 

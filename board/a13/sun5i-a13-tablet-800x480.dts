@@ -19,17 +19,6 @@
 		stdout-path = "serial1:115200n8";
 	};
 
-	reg_lcd_power: lcd-power {
-		compatible = "regulator-fixed";
-		regulator-name = "vcc-lcd";
-		regulator-min-microvolt = <3300000>;
-		regulator-max-microvolt = <3300000>;
-		gpio = <&axp_gpio 0 GPIO_ACTIVE_HIGH>;
-		enable-active-high;
-		regulator-boot-on;
-		regulator-always-on;
-	};
-
 	reg_bl_en: bl-en {
 		compatible = "regulator-fixed";
 		regulator-name = "bl-en";

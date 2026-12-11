@@ -51,7 +51,7 @@
 	};
 
 	panel: panel {
-		compatible = "olimex,lcd-olinuxino-7";
+		compatible = "innolux,at070tn92";
 		power-supply = <&reg_lcd_power>;
 		backlight = <&backlight>;
 
@@ -155,7 +155,7 @@
 
 &tcon0 {
 	pinctrl-names = "default";
-	pinctrl-0 = <&lcd_rgb666_pins>;
+	pinctrl-0 = <&lcd_rgb888_pins>;
 	status = "okay";
 };
 

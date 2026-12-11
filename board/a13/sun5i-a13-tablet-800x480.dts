@@ -51,25 +51,9 @@
 	};
 
 	panel: panel {
-		compatible = "urt,umsh-8596md-t";
+		compatible = "olimex,lcd-olinuxino-7";
 		power-supply = <&reg_lcd_power>;
 		backlight = <&backlight>;
-
-		panel-timing {
-			clock-frequency = <33300000>;
-			hactive = <800>;
-			vactive = <480>;
-			hsync-len = <48>;
-			hback-porch = <40>;
-			hfront-porch = <40>;
-			vsync-len = <3>;
-			vback-porch = <29>;
-			vfront-porch = <13>;
-			hsync-active = <0>;
-			vsync-active = <0>;
-			de-active = <1>;
-			pixelclk-active = <1>; /* Соответствует lcd_io_cfg0 = 0x10000000 */
-		};
 
 		port {
 			panel_in: endpoint {

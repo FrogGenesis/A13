@@ -32,15 +32,16 @@
 
 	backlight: backlight {
 		compatible = "pwm-backlight";
-		pwms = <&pwm 0 100000 1>; /* 10 кГц и флаг 1 = PWM_POLARITY_INVERTED */
+		pwms = <&pwm 0 100000 1>;
 		power-supply = <&reg_bl_en>;
-		brightness-levels = <0 16 32 64 128 192 255>;
-		default-brightness-level = <6>; /* Максимум (255) для проверки */
+		brightness-levels = <0 255>;
+		num-interpolated-steps = <100>;
+		default-brightness-level = <100>;
 		status = "okay";
 	};
 
 	panel: panel {
-		compatible = "urt,umsh-8596md-t";
+		compatible = "ampire,am-800480r3tmqw-a1h";
 		power-supply = <&reg_ldo5>;
 		backlight = <&backlight>;
 
@@ -71,6 +72,7 @@
 		};
 	};
 };
+
 &be0 {
 	status = "okay";
 };
@@ -188,10 +190,11 @@
 };
 
 &usb_otg {
-	dr_mode = "otg";
+	dr_mode = "host";
 	status = "okay";
 };
 
 &usbphy {
+	usb0_vbus-supply = <&reg_vcc5v0>;
 	status = "okay";
 };

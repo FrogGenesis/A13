@@ -19,3 +19,17 @@ if [ -f "$BOARD_DIR/boot.cmd" ]; then
     mkdir -p "$IMAGES_DIR"
     mkimage -A arm -O linux -T script -C none -d "$BOARD_DIR/boot.cmd" "$IMAGES_DIR/boot.scr"
 fi
+
+cat << 'EOF' > "${TARGET_DIR}/etc/init.d/S10lcd"
+#!/bin/sh
+case "$1" in
+  start)
+    devmem 0x01c0c088 32 0x10ffffff
+    if [ -f /etc/backlight.conf ]; then
+      VAL=$(cat /etc/backlight.conf)
+      [ -n "$VAL" ] && echo "$VAL" > /sys/class/backlight/backlight/brightness 2>/dev/null
+    fi
+    ;;
+esac
+EOF
+chmod +x "${TARGET_DIR}/etc/init.d/S10lcd"

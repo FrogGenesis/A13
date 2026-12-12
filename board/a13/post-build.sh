@@ -24,11 +24,20 @@ cat << 'EOF' > "${TARGET_DIR}/etc/init.d/S10lcd"
 #!/bin/sh
 case "$1" in
   start)
-    devmem 0x01c0c088 32 0x10ffffff
-    if [ -f /etc/backlight.conf ]; then
-      VAL=$(cat /etc/backlight.conf)
-      [ -n "$VAL" ] && echo "$VAL" > /sys/class/backlight/backlight/brightness 2>/dev/null
-    fi
+    (
+      for i in $(seq 1 30); do
+        if grep -q "sun4i-drm" /proc/fb 2>/dev/null; then
+          sleep 1
+          devmem 0x01c0c088 32 0x10ffffff
+          if [ -f /etc/backlight.conf ]; then
+            VAL=$(cat /etc/backlight.conf)
+            [ -n "$VAL" ] && echo "$VAL" > /sys/class/backlight/backlight/brightness 2>/dev/null
+          fi
+          break
+        fi
+        sleep 1
+      done
+    ) &
     ;;
 esac
 EOF

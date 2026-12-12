@@ -17,7 +17,7 @@ CONFIG_BACKLIGHT_PWM=y
 CONFIG_PWM=y
 CONFIG_PWM_SUN4I=y
 CONFIG_FB=y
-# CONFIG_FB_SIMPLE is not set
+CONFIG_FB_SIMPLE=y
 
 # GPIO и регуляторы AXP209 (power0 / power1 для LCD и подсветки)
 CONFIG_MFD_AXP20X=y

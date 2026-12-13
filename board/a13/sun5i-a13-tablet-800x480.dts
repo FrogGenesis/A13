@@ -56,8 +56,8 @@
 				hback-porch = <40>;
 				hfront-porch = <40>;
 				vsync-len = <3>;
-				vback-porch = <29>;
-				vfront-porch = <13>;
+				vback-porch = <14>;
+				vfront-porch = <28>;
 				hsync-active = <0>;
 				vsync-active = <0>;
 				de-active = <1>;

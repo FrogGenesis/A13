@@ -8,10 +8,10 @@ HOST_BIN="$(cd "$TARGET_DIR/../host/bin" 2>/dev/null && pwd || true)"
 
 [ -n "$HOST_BIN" ] && export PATH="$HOST_BIN:$PATH"
 
-# Добавляем консоль на экран (tty1) в дополнение к serial getty (настраивается через BR2_TARGET_GENERIC_GETTY_PORT)
+# Автозапуск Midnight Commander на экране планшета (tty1) без ввода пароля
 if [ -f "$TARGET_DIR/etc/inittab" ]; then
-    grep -q "^tty1::" "$TARGET_DIR/etc/inittab" || \
-        echo "tty1::respawn:/sbin/getty -L tty1 0 vt100" >> "$TARGET_DIR/etc/inittab"
+    sed -i '/^tty1::/d' "$TARGET_DIR/etc/inittab"
+    echo 'tty1::respawn:/bin/sh -c "HOME=/root TERM=linux exec /usr/bin/mc </dev/tty1 >/dev/tty1 2>&1"' >> "$TARGET_DIR/etc/inittab"
 fi
 
 # Собираем boot.scr из boot.cmd в каталог образов для genimage

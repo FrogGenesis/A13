@@ -7,7 +7,7 @@
 #include <dt-bindings/pinctrl/sun4i-a10.h>
 
 / {
-	model = "Allwinner A13 800x480 Tablet";
+	model = "P7110 Tablet";
 	compatible = "allwinner,sun5i-a13";
 
 	aliases {
@@ -196,5 +196,15 @@
 
 &usbphy {
 	usb0_vbus-supply = <&reg_vcc5v0>;
+  usb1_vbus-supply = <&reg_vcc3v3>;
 	status = "okay";
 };
+
+&ehci0 {
+	status = "okay";
+};
+
+&ohci0 {
+	status = "okay";
+};
+

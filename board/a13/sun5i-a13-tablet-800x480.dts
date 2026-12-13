@@ -217,3 +217,12 @@
 	status = "okay";
 };
 
+&codec {
+	allwinner,pa-gpios = <&pio 6 10 GPIO_ACTIVE_HIGH>; /* PG10 */
+	allwinner,audio-routing =
+		"Speaker", "HP",
+		"MIC1", "Mic",
+		"Mic", "HBIAS";
+	status = "okay";
+};
+

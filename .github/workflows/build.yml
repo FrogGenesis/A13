@@ -25,24 +25,54 @@ jobs:
           key: br-dl-a13-v2
           restore-keys: br-dl-
 
-      - name: Prepare and Build DTB Only
+      - name: Prepare and Build
         run: |
+          chmod +x "$GITHUB_WORKSPACE/board/a13/post-build.sh"
           cd buildroot
           make BR2_DEFCONFIG="$GITHUB_WORKSPACE/configs/a13_defconfig" defconfig
 
           sed -i "s|^BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES=.*|BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES=\"$GITHUB_WORKSPACE/board/a13/linux.fragment\"|" .config
           make olddefconfig
-          make toolchain linux-configure
+          make linux-dirclean
+          make linux-configure
+
+          echo "================ SUN5I DTSI PINS & NODES ================"
+          grep -n -C 5 -E "(uart0|i2c0|mmc0|tcon0|lcd|pwm|axp209)" output/build/linux-6.6.63/arch/arm/boot/dts/allwinner/sun5i*.dtsi || true
+          echo "========================================================="
 
           cp "$GITHUB_WORKSPACE/board/a13/sun5i-a13-tablet-800x480.dts" output/build/linux-6.6.63/arch/arm/boot/dts/allwinner/sun5i-a13-tablet-800x480.dts
 
-          make -C output/build/linux-6.6.63 \
-            ARCH=arm \
-            CROSS_COMPILE="$PWD/output/host/bin/arm-buildroot-linux-gnueabihf-" \
-            allwinner/sun5i-a13-tablet-800x480.dtb
+          echo "================ KERNEL CONFIG AXP20X GPIO ================"
+          grep -E "CONFIG_GPIO_AXP20X|CONFIG_REGULATOR_AXP20X|CONFIG_MFD_AXP20X" output/build/linux-6.6.63/.config || true
+          echo "========================================================="
 
-      - name: Upload DTB
+          set +e
+          make -j$(nproc) > build.log 2>&1
+          rc=$?
+          set -e
+
+          if [ "$rc" -ne 0 ]; then
+            echo "================ REAL ERROR ================"
+            grep -n -B 20 -A 5 -E "(make(\[[0-9]+\])?: \*\*\*|fatal error:|configure: error:|no include path in which to search)" build.log | tail -n 60 || tail -n 60 build.log
+            echo "============================================"
+            exit "$rc"
+          fi
+
+      - name: Upload sun5i dtsi files
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: a13-dtb
-          path: buildroot/output/build/linux-6.6.63/arch/arm/boot/dts/allwinner/sun5i-a13-tablet-800x480.dtb
+          name: sun5i-dtsi
+          path: |
+            buildroot/output/build/linux-6.6.63/arch/arm/boot/dts/allwinner/sun5i.dtsi
+            buildroot/output/build/linux-6.6.63/arch/arm/boot/dts/allwinner/sun5i-a13.dtsi
+
+      - name: Upload images
+        uses: actions/upload-artifact@v4
+        with:
+          name: a13-minimal-linux
+          path: |
+            buildroot/output/images/sdcard.img
+            buildroot/output/images/u-boot-sunxi-with-spl.bin
+            buildroot/output/images/zImage
+            buildroot/output/images/sun5i-a13-tablet-800x480.dtb

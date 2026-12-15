@@ -13,13 +13,14 @@ jobs:
           key: br-dl-a13-v2
           restore-keys: br-dl-
 
-      - name: Inspect sunxi.c
+      - name: Inspect sunxi.c probe and sram
         run: |
           mkdir -p src
           tar -xf buildroot/dl/linux/linux-6.6.63.tar.xz -C src --strip-components=1 \
             linux-6.6.63/drivers/usb/musb/sunxi.c \
-            linux-6.6.63/drivers/usb/musb/musb_core.c
-          echo "=== sunxi.c ==="
-          nl -ba src/drivers/usb/musb/sunxi.c | sed -n '220,380p'
-          echo "=== musb_core.c EBUSY ==="
-          grep -n -C 5 "EBUSY" src/drivers/usb/musb/musb_core.c || true
+            linux-6.6.63/arch/arm/boot/dts/allwinner/sun5i.dtsi \
+            linux-6.6.63/arch/arm/boot/dts/allwinner/sun5i-a13.dtsi
+          echo "=== sunxi.c probe ==="
+          nl -ba src/drivers/usb/musb/sunxi.c | sed -n '680,820p'
+          echo "=== sun5i sram & usb_otg ==="
+          grep -n -C 15 -E "(sram|usb_otg|1c13000)" src/arch/arm/boot/dts/allwinner/sun5i*.dtsi

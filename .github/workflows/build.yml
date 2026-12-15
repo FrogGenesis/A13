@@ -1,19 +1,11 @@
-name: Build A13 DTB Fast
+name: Check sunxi musb code
 
 on: workflow_dispatch
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-22.04
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install DTC and preprocessor
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y device-tree-compiler gcc-arm-linux-gnueabihf xz-utils
-
       - name: Cache Buildroot downloads
         uses: actions/cache@v4
         with:
@@ -21,17 +13,13 @@ jobs:
           key: br-dl-a13-v2
           restore-keys: br-dl-
 
-      - name: Build DTB Only
+      - name: Inspect sunxi.c
         run: |
-          mkdir -p linux-src
-          tar -xf buildroot/dl/linux/linux-6.6.63.tar.xz -C linux-src --strip-components=1
-          cp "$GITHUB_WORKSPACE/board/a13/sun5i-a13-tablet-800x480.dts" linux-src/arch/arm/boot/dts/allwinner/
-          cpp -nostdinc -I linux-src/include -I linux-src/arch/arm/boot/dts/allwinner -undef -x assembler-with-cpp \
-            linux-src/arch/arm/boot/dts/allwinner/sun5i-a13-tablet-800x480.dts > sun5i-a13-tablet-800x480.dts.tmp
-          dtc -I dts -O dtb -o sun5i-a13-tablet-800x480.dtb sun5i-a13-tablet-800x480.dts.tmp
-
-      - name: Upload DTB
-        uses: actions/upload-artifact@v4
-        with:
-          name: a13-dtb
-          path: sun5i-a13-tablet-800x480.dtb
+          mkdir -p src
+          tar -xf buildroot/dl/linux/linux-6.6.63.tar.xz -C src --strip-components=1 \
+            linux-6.6.63/drivers/usb/musb/sunxi.c \
+            linux-6.6.63/drivers/usb/musb/musb_core.c
+          echo "=== sunxi.c ==="
+          nl -ba src/drivers/usb/musb/sunxi.c | sed -n '220,380p'
+          echo "=== musb_core.c EBUSY ==="
+          grep -n -C 5 "EBUSY" src/drivers/usb/musb/musb_core.c || true

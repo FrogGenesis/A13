@@ -36,7 +36,7 @@ CONFIG_WLAN_VENDOR_REALTEK=y
 CONFIG_RTL8XXXU=m
 CONFIG_RTL8XXXU_UNTESTED=y
 
-# USB OTG/Host, PHY и поддержка USB-флешек / клавиатур
+# USB OTG/Host, PHY и поддержка USB-флешек / клавиатур / мышей
 CONFIG_USB=y
 CONFIG_USB_SUPPORT=y
 # CONFIG_USB_GADGET is not set
@@ -62,7 +62,9 @@ CONFIG_NLS_CODEPAGE_437=y
 CONFIG_NLS_ISO8859_1=y
 CONFIG_NLS_UTF8=y
 
-# Встроенный звук Allwinner A13 и часы PCF8563
+# Встроенный звук Allwinner A13 (через DMA) и часы PCF8563
+CONFIG_DMADEVICES=y
+CONFIG_DMA_SUN4I=y
 CONFIG_SOUND=y
 CONFIG_SND=y
 CONFIG_SND_SOC=y

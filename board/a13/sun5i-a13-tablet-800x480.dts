@@ -232,3 +232,7 @@
 		"Mic", "HBIAS";
 	status = "okay";
 };
+
+&otg_sram {
+	status = "okay";
+};

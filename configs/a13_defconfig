@@ -56,7 +56,7 @@ BR2_ROOTFS_POST_BUILD_SCRIPT="../board/a13/post-build.sh"
 BR2_ROOTFS_POST_IMAGE_SCRIPT="support/scripts/genimage.sh"
 BR2_ROOTFS_POST_SCRIPT_ARGS="-c ../board/a13/genimage.cfg"
 
-# Псевдографический менеджер файлов и меню настроек
+# Псевдографический менеджер файлов mc и меню настроек dialog
 BR2_USE_WCHAR=y
 BR2_PACKAGE_NCURSES=y
 BR2_PACKAGE_NCURSES_WCHAR=y

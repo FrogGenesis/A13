@@ -8,11 +8,23 @@ HOST_BIN="$(cd "$TARGET_DIR/../host/bin" 2>/dev/null && pwd || true)"
 
 [ -n "$HOST_BIN" ] && export PATH="$HOST_BIN:$PATH"
 
-# Автозапуск Midnight Commander на экране планшета (tty1) без ввода пароля
+# Автозапуск Midnight Commander на экране планшета (tty1) в UTF-8 без наложения окон
 if [ -f "$TARGET_DIR/etc/inittab" ]; then
     sed -i '/^tty1::/d' "$TARGET_DIR/etc/inittab"
-    echo 'tty1::respawn:/bin/sh -c "HOME=/root TERM=linux exec /usr/bin/mc </dev/tty1 >/dev/tty1 2>&1"' >> "$TARGET_DIR/etc/inittab"
+    echo 'tty1::respawn:/sbin/getty -n -l /usr/bin/mc-autostart -L tty1 0 linux' >> "$TARGET_DIR/etc/inittab"
 fi
+
+cat << 'EOF' > "$TARGET_DIR/usr/bin/mc-autostart"
+#!/bin/sh
+export HOME=/root
+export LANG=ru_RU.UTF-8
+export LC_ALL=ru_RU.UTF-8
+export TERM=linux
+printf '\033%%G'
+clear
+exec /usr/bin/mc -c
+EOF
+chmod +x "$TARGET_DIR/usr/bin/mc-autostart"
 
 # Собираем boot.scr из boot.cmd в каталог образов для genimage
 if [ -f "$BOARD_DIR/boot.cmd" ]; then
@@ -20,6 +32,7 @@ if [ -f "$BOARD_DIR/boot.cmd" ]; then
     mkimage -A arm -O linux -T script -C none -d "$BOARD_DIR/boot.cmd" "$IMAGES_DIR/boot.scr"
 fi
 
+# Инициализация дисплея и яркости подсветки
 cat << 'EOF' > "${TARGET_DIR}/etc/init.d/S10lcd"
 #!/bin/sh
 case "$1" in
@@ -42,3 +55,17 @@ case "$1" in
 esac
 EOF
 chmod +x "${TARGET_DIR}/etc/init.d/S10lcd"
+
+# Автозапуск демона курсора мыши gpm (подхватывает любую USB-мышь на лету)
+cat << 'EOF' > "${TARGET_DIR}/etc/init.d/S20gpm"
+#!/bin/sh
+case "$1" in
+  start)
+    /usr/sbin/gpm -m /dev/input/mice -t imps2 &
+    ;;
+  stop)
+    killall gpm 2>/dev/null || true
+    ;;
+esac
+EOF
+chmod +x "${TARGET_DIR}/etc/init.d/S20gpm"

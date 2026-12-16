@@ -140,6 +140,7 @@ cat << 'EOF' > "${TARGET_DIR}/usr/bin/tablet-menu"
 export LANG=ru_RU.UTF-8
 export LC_ALL=ru_RU.UTF-8
 export TERM=linux
+[ -f /etc/TZ ] && export TZ=$(cat /etc/TZ)
 
 wifi_connect() {
     if ! ip link show wlan0 >/dev/null 2>&1; then

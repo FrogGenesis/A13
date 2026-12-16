@@ -271,17 +271,17 @@ brightness_menu() {
         return
     fi
     CUR=$(cat "$BL_PATH/brightness" 2>/dev/null || echo "100")
-    LVL=$(dialog --title "Яркость подсветки" --menu "Текущий уровень: ${CUR}%\nВыберите яркость экрана:" 14 44 5 \
+    LVL=$(dialog --title "Яркость подсветки" --menu "Текущий уровень: ${CUR}%\nВыберите яркость экрана:" 13 44 4 \
         "25"  "25%  (Низкая)" \
         "50"  "50%  (Средняя)" \
         "75"  "75%  (Высокая)" \
-        "100" "100% (Максимальная)" \
-        "b"   "Назад" 3>&1 1>&2 2>&3)
-    [ $? -ne 0 ] || [ "$LVL" = "b" ] && return
+        "100" "100% (Максимальная)" 3>&1 1>&2 2>&3)
+    [ $? -ne 0 ] && return
     echo "$LVL" > "$BL_PATH/brightness" 2>/dev/null
     echo "$LVL" > /etc/backlight.conf
     dialog --title "Яркость подсветки" --msgbox "Установлена яркость: ${LVL}%\nСохранено для следующей загрузки." 8 44
 }
+
 
 datetime_menu() {
     while true; do

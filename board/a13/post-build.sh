@@ -264,6 +264,134 @@ wifi_menu() {
     done
 }
 
+brightness_menu() {
+    BL_PATH="/sys/class/backlight/backlight"
+    if [ ! -d "$BL_PATH" ]; then
+        dialog --title "Яркость" --msgbox "Управление подсветкой не найдено!" 7 44
+        return
+    fi
+    CUR=$(cat "$BL_PATH/brightness" 2>/dev/null || echo "100")
+    LVL=$(dialog --title "Яркость подсветки" --menu "Текущий уровень: ${CUR}%\nВыберите яркость экрана:" 15 44 6 \
+        "10"  "10%  (Минимальная / ночь)" \
+        "25"  "25%  (Низкая)" \
+        "50"  "50%  (Средняя)" \
+        "75"  "75%  (Высокая)" \
+        "100" "100% (Максимальная)" \
+        "0"   "Назад" 3>&1 1>&2 2>&3)
+    [ $? -ne 0 ] || [ "$LVL" = "0" ] && return
+    echo "$LVL" > "$BL_PATH/brightness" 2>/dev/null
+    echo "$LVL" > /etc/backlight.conf
+    dialog --title "Яркость подсветки" --msgbox "Установлена яркость: ${LVL}%\nСохранено для следующей загрузки." 8 44
+}
+
+datetime_menu() {
+    while true; do
+        NOW=$(date "+%Y-%m-%d %H:%M:%S")
+        CHOICE=$(dialog --title "Дата и время" --menu "Текущее время: $NOW" 13 50 4 \
+            "1" "Установить дату и время вручную" \
+            "2" "Синхронизировать по интернету (NTP)" \
+            "0" "Назад" 3>&1 1>&2 2>&3)
+        [ $? -ne 0 ] && break
+        case "$CHOICE" in
+            1)
+                NEW_DT=$(dialog --title "Ввод даты и времени" --inputbox "Введите в формате ГГГГ-ММ-ДД ЧЧ:ММ:СС" 9 48 "$NOW" 3>&1 1>&2 2>&3)
+                if [ $? -eq 0 ] && [ -n "$NEW_DT" ]; then
+                    if date -s "$NEW_DT" >/dev/null 2>&1; then
+                        hwclock -w 2>/dev/null || true
+                        dialog --title "Дата и время" --msgbox "Время установлено и записано в часы RTC:\n$(date '+%Y-%m-%d %H:%M:%S')" 8 48
+                    else
+                        dialog --title "Ошибка" --msgbox "Неверный формат даты/времени!" 7 40
+                    fi
+                fi
+                ;;
+            2)
+                dialog --title "Синхронизация" --infobox "Запрос точного времени..." 5 38
+                if ntpd -n -q -p pool.ntp.org >/dev/null 2>&1; then
+                    hwclock -w 2>/dev/null || true
+                    dialog --title "Синхронизация" --msgbox "Время успешно синхронизировано:\n$(date '+%Y-%m-%d %H:%M:%S')" 8 46
+                else
+                    dialog --title "Ошибка" --msgbox "Не удалось получить время.\nПроверьте подключение к Wi-Fi." 8 44
+                fi
+                ;;
+            0) break ;;
+        esac
+    done
+}
+
+settings_menu() {
+    while true; do
+        CHOICE=$(dialog --title "Настройки" --menu "Выберите параметр:" 14 52 5 \
+            "1" "Яркость подсветки" \
+            "2" "Звук (alsamixer, выход: Esc)" \
+            "3" "Дата и время (часы RTC)" \
+            "0" "Назад" 3>&1 1>&2 2>&3)
+        [ $? -ne 0 ] && break
+        case "$CHOICE" in
+            1) brightness_menu ;;
+            2) alsamixer ;;
+            3) datetime_menu ;;
+            0) break ;;
+        esac
+    done
+}
+
+system_info() {
+    CPU_HW=$(awk -F': ' '/Hardware/ {print $2; exit}' /proc/cpuinfo)
+    [ -z "$CPU_HW" ] && CPU_HW=$(tr -d '\0' < /proc/device-tree/compatible 2>/dev/null | awk -F',' '{print $2}')
+    CPU_MIPS=$(awk -F': ' '/BogoMIPS/ {print $2; exit}' /proc/cpuinfo)
+    if [ -r /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq ]; then
+        CPU_FREQ=$(awk '{printf "%.0f МГц", $1/1000}' /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq)
+    else
+        CPU_FREQ="${CPU_MIPS:-н/д} BogoMIPS"
+    fi
+    MEM_INFO=$(free -m | awk '/Mem:/ {printf "Использовано: %d МБ из %d МБ (свободно %d МБ)", $3, $2, $4}')
+    DISK_INFO=$(df -h / | awk 'NR==2 {printf "Занято: %s из %s (%s)", $3, $2, $5}')
+    UP_INFO=$(uptime | sed 's/^.*up /Работает: /; s/,  load.*//')
+    IP_INFO=$(ip -4 addr show wlan0 2>/dev/null | awk '/inet / {print $2}' | head -n 1)
+    BAT_CAP=$(cat /sys/class/power_supply/*battery*/capacity 2>/dev/null | head -n 1)
+    BAT_VOLT=$(awk '{printf "%.2f В", $1/1000000}' /sys/class/power_supply/*battery*/voltage_now 2>/dev/null | head -n 1)
+    BAT_LINE="Батарея: ${BAT_CAP:-н/д}% (${BAT_VOLT:-н/д})"
+
+    dialog --title "Информация о системе" --msgbox \
+"Процессор: ${CPU_HW:-ARMv7} ($CPU_FREQ)
+ОЗУ: $MEM_INFO
+Диск (/): $DISK_INFO
+$BAT_LINE
+Wi-Fi IP: ${IP_INFO:-не подключён}
+$UP_INFO" 13 58
+}
+
+system_menu() {
+    while true; do
+        CHOICE=$(dialog --title "Система" --menu "Выберите раздел:" 13 48 4 \
+            "1" "Сводка о системе и батарее" \
+            "2" "Диспетчер задач (top, выход: q)" \
+            "3" "Перезагрузить планшет" \
+            "0" "Назад" 3>&1 1>&2 2>&3)
+        [ $? -ne 0 ] && break
+        case "$CHOICE" in
+            1) system_info ;;
+            2) top ;;
+            3) reboot ;;
+            0) break ;;
+        esac
+    done
+}
+
+about_box() {
+    KVER=$(uname -r)
+    dialog --title "О сборке" --msgbox \
+"Устройство: Планшет P7110 (Allwinner A13)
+Система: Minimal Linux (Buildroot 2024.02.8)
+Ядро: Linux $KVER
+Оболочка: Midnight Commander (UTF-8)
+
+Горячие клавиши:
+F2      - Меню планшета
+Ctrl+O  - Свернуть в командную строку
+F10     - Перезапустить оболочку" 15 54
+}
+
 main_menu() {
     while true; do
         CHOICE=$(dialog --title "Меню планшета P7110" --menu "Выберите раздел:" 15 48 7 \
@@ -277,11 +405,11 @@ main_menu() {
         [ $? -ne 0 ] && break
         case "$CHOICE" in
             1) wifi_menu ;;
-            2) dialog --title "Настройки" --msgbox "Раздел «Настройки» в разработке.\n(Яркость, звук, дата и время)" 8 46 ;;
-            3) dialog --title "Архиватор" --msgbox "Раздел «Архиватор» в разработке." 7 42 ;;
-            4) dialog --title "Мультимедиа" --msgbox "Раздел «Мультимедиа» в разработке." 7 42 ;;
-            5) dialog --title "Система" --msgbox "Раздел «Система» в разработке." 7 42 ;;
-            6) dialog --title "О сборке" --msgbox "Раздел «О сборке» в разработке." 7 42 ;;
+            2) settings_menu ;;
+            3) dialog --title "Архиватор" --msgbox "Раздел «Архиватор» будет добавлен на следующем этапе." 7 52 ;;
+            4) dialog --title "Мультимедиа" --msgbox "Раздел «Мультимедиа» будет добавлен на следующем этапе." 7 52 ;;
+            5) system_menu ;;
+            6) about_box ;;
             0) break ;;
         esac
     done
@@ -289,11 +417,11 @@ main_menu() {
 
 case "$1" in
     wifi) wifi_menu ;;
-    settings) dialog --title "Настройки" --msgbox "Раздел «Настройки» в разработке." 7 42 ;;
-    archive) dialog --title "Архиватор" --msgbox "Раздел «Архиватор» в разработке." 7 42 ;;
-    media) dialog --title "Мультимедиа" --msgbox "Раздел «Мультимедиа» в разработке." 7 42 ;;
-    system) dialog --title "Система" --msgbox "Раздел «Система» в разработке." 7 42 ;;
-    about) dialog --title "О сборке" --msgbox "Раздел «О сборке» в разработке." 7 42 ;;
+    settings) settings_menu ;;
+    archive) dialog --title "Архиватор" --msgbox "Раздел «Архиватор» будет добавлен на следующем этапе." 7 52 ;;
+    media) dialog --title "Мультимедиа" --msgbox "Раздел «Мультимедиа» будет добавлен на следующем этапе." 7 52 ;;
+    system) system_menu ;;
+    about) about_box ;;
     *) main_menu ;;
 esac
 EOF
@@ -304,7 +432,7 @@ mkdir -p "${TARGET_DIR}/root/.config/mc"
 cat << 'EOF' > "${TARGET_DIR}/root/.config/mc/menu"
 shell_patterns=0
 
-w       Wi-Fi (Сети и подключение)
+w       Wi-Fi
         /usr/bin/tablet-menu wifi
 
 s       Настройки

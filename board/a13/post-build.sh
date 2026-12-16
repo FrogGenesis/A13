@@ -20,6 +20,7 @@ export HOME=/root
 export LANG=ru_RU.UTF-8
 export LC_ALL=ru_RU.UTF-8
 export TERM=linux
+[ -f /etc/TZ ] && export TZ=$(cat /etc/TZ)
 printf '\033%%G'
 clear
 exec /usr/bin/mc -c

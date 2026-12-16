@@ -21,7 +21,7 @@ export LANG=ru_RU.UTF-8
 export LC_ALL=ru_RU.UTF-8
 export TERM=linux
 printf '\033%%G'
-setfont UniCyr_8x16 2>/dev/null || setfont cyr-sun16 2>/dev/null || true
+setfont -C /dev/tty1 UniCyr_8x16 2>/dev/null || true
 clear
 exec /usr/bin/mc -c
 EOF

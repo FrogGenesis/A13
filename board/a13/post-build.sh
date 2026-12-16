@@ -21,10 +21,20 @@ export LANG=ru_RU.UTF-8
 export LC_ALL=ru_RU.UTF-8
 export TERM=linux
 printf '\033%%G'
+setfont ter-u16n 2>/dev/null || true
 clear
 exec /usr/bin/mc -c
 EOF
 chmod +x "$TARGET_DIR/usr/bin/mc-autostart"
+
+mkdir -p "${TARGET_DIR}/root/.config/mc"
+cat << 'EOF' > "${TARGET_DIR}/root/.config/mc/ini"
+[Midnight-Commander]
+pause_after_run=0
+confirm_exit=false
+use_internal_view=true
+use_internal_edit=true
+EOF
 
 # Сборка boot.scr из boot.cmd
 if [ -f "$BOARD_DIR/boot.cmd" ]; then

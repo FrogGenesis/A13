@@ -81,14 +81,27 @@ esac
 EOF
 chmod +x "${TARGET_DIR}/etc/init.d/S20gpm"
 
-# Включение каналов звука при старте
+# Включение каналов звука при старте и настройка ALSA по умолчанию
+cat << 'EOF' > "${TARGET_DIR}/etc/asound.conf"
+pcm.!default {
+    type plug
+    slave.pcm "hw:0,0"
+}
+ctl.!default {
+    type hw
+    card 0
+}
+EOF
+
 cat << 'EOF' > "${TARGET_DIR}/etc/init.d/S30audio"
 #!/bin/sh
 case "$1" in
   start)
-    amixer set 'DAC' 100% unmute >/dev/null 2>&1 || true
-    amixer set 'Power Amplifier' 85% unmute >/dev/null 2>&1 || true
-    amixer set 'Power Amplifier DAC' unmute >/dev/null 2>&1 || true
+    amixer cset numid=17 on >/dev/null 2>&1 || true
+    amixer cset numid=8 on >/dev/null 2>&1 || true
+    amixer cset numid=13 on >/dev/null 2>&1 || true
+    amixer cset numid=16 on >/dev/null 2>&1 || true
+    amixer cset numid=1 54 >/dev/null 2>&1 || true
     ;;
 esac
 EOF

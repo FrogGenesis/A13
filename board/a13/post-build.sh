@@ -449,6 +449,7 @@ chmod +x "${TARGET_DIR}/usr/bin/tablet-menu"
 
 # 8. Привязка пунктов меню к клавише F2 в Midnight Commander (/root/.config/mc/menu)
 mkdir -p "${TARGET_DIR}/root/.config/mc"
+echo "EET-2EEST,M3.5.0/3,M10.5.0/4" > "${TARGET_DIR}/etc/TZ"
 cat << 'EOF' > "${TARGET_DIR}/root/.config/mc/menu"
 shell_patterns=0
 

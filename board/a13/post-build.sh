@@ -324,7 +324,7 @@ datetime_menu() {
                 ;;
             2)
                 dialog --title "Синхронизация" --infobox "Запрос точного времени..." 5 38
-                HTTP_DATE=$(wget -S --spider -T 5 http://1.1.1 2>&1 | awk -F': ' '/^[[:space:]]*Date:/ {print $2; exit}')
+                HTTP_DATE=$(wget -S --spider -T 5 http://1.1.1.1 2>&1 | awk -F': ' '/^[[:space:]]*Date:/ {print $2; exit}')
                 if [ -n "$HTTP_DATE" ] && date -u -s "$HTTP_DATE" >/dev/null 2>&1; then
                     hwclock -w 2>/dev/null || true
                     dialog --title "Синхронизация" --msgbox "Время синхронизировано:\n$(date '+%Y-%m-%d %H:%M:%S')" 8 46

@@ -21,7 +21,6 @@ export LANG=ru_RU.UTF-8
 export LC_ALL=ru_RU.UTF-8
 export TERM=linux
 printf '\033%%G'
-setfont -C /dev/tty1 UniCyr_8x16 2>/dev/null || true
 clear
 exec /usr/bin/mc -c
 EOF
@@ -43,7 +42,7 @@ if [ -f "$BOARD_DIR/boot.cmd" ]; then
     mkimage -A arm -O linux -T script -C none -d "$BOARD_DIR/boot.cmd" "$IMAGES_DIR/boot.scr"
 fi
 
-# Инициализация дисплея и яркости подсветки
+# Инициализация дисплея, шрифта кириллицы и яркости подсветки
 cat << 'EOF' > "${TARGET_DIR}/etc/init.d/S10lcd"
 #!/bin/sh
 case "$1" in
@@ -53,6 +52,7 @@ case "$1" in
         if grep -q "sun4i-drm" /proc/fb 2>/dev/null; then
           sleep 1
           devmem 0x01c0c088 32 0x10ffffff
+          setfont -C /dev/tty1 UniCyr_8x16 2>/dev/null || true
           if [ -f /etc/backlight.conf ]; then
             VAL=$(cat /etc/backlight.conf)
             [ -n "$VAL" ] && echo "$VAL" > /sys/class/backlight/backlight/brightness 2>/dev/null
@@ -66,6 +66,7 @@ case "$1" in
 esac
 EOF
 chmod +x "${TARGET_DIR}/etc/init.d/S10lcd"
+
 
 # Автозапуск демона курсора мыши gpm (подхватывает любую USB-мышь на лету)
 cat << 'EOF' > "${TARGET_DIR}/etc/init.d/S20gpm"

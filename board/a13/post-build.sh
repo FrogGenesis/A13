@@ -199,7 +199,13 @@ network={
 }
 WPAEOF
     else
-        wpa_passphrase "$SSID" "$PASS" > /etc/wpa_supplicant.conf
+        cat << WPAEOF > /etc/wpa_supplicant.conf
+ctrl_interface=/var/run/wpa_supplicant
+network={
+    ssid="$SSID"
+    psk="$PASS"
+}
+WPAEOF
     fi
 
     if echo "$AUTO" | grep -q "auto"; then

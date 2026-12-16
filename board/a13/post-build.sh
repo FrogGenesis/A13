@@ -43,7 +43,7 @@ if [ -f "$BOARD_DIR/boot.cmd" ]; then
     mkimage -A arm -O linux -T script -C none -d "$BOARD_DIR/boot.cmd" "$IMAGES_DIR/boot.scr"
 fi
 
-# Инициализация дисплея, шрифта кириллицы и яркости подсветки
+# Инициализация дисплея, шрифта кириллицы, яркости подсветки и энергосбережения
 cat << 'EOF' > "${TARGET_DIR}/etc/init.d/S10lcd"
 #!/bin/sh
 case "$1" in
@@ -57,6 +57,10 @@ case "$1" in
           if [ -f /etc/backlight.conf ]; then
             VAL=$(cat /etc/backlight.conf)
             [ -n "$VAL" ] && echo "$VAL" > /sys/class/backlight/backlight/brightness 2>/dev/null
+          fi
+          if [ -f /etc/blank.conf ]; then
+            BLK=$(cat /etc/blank.conf)
+            [ -n "$BLK" ] && setterm -blank "$BLK" -powersave powerdown >/dev/tty1 2>/dev/null || true
           fi
           break
         fi

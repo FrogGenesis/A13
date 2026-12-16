@@ -67,7 +67,6 @@ esac
 EOF
 chmod +x "${TARGET_DIR}/etc/init.d/S10lcd"
 
-
 # Автозапуск демона курсора мыши gpm (подхватывает любую USB-мышь на лету)
 cat << 'EOF' > "${TARGET_DIR}/etc/init.d/S20gpm"
 #!/bin/sh

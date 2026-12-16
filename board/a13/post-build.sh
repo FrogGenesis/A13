@@ -283,7 +283,6 @@ brightness_menu() {
     dialog --title "Яркость подсветки" --msgbox "Установлена яркость: ${LVL}%\nСохранено для следующей загрузки." 8 44
 }
 
-
 datetime_menu() {
     while true; do
         NOW=$(date "+%Y-%m-%d %H:%M:%S")
@@ -306,11 +305,12 @@ datetime_menu() {
                 ;;
             2)
                 dialog --title "Синхронизация" --infobox "Запрос точного времени..." 5 38
-                if ntpd -n -q -p pool.ntp.org >/dev/null 2>&1; then
+                HTTP_DATE=$(wget -S --spider -T 5 http://1.1.1 2>&1 | awk -F': ' '/^[[:space:]]*Date:/ {print $2; exit}')
+                if [ -n "$HTTP_DATE" ] && date -u -s "$HTTP_DATE" >/dev/null 2>&1; then
                     hwclock -w 2>/dev/null || true
-                    dialog --title "Синхронизация" --msgbox "Время успешно синхронизировано:\n$(date '+%Y-%m-%d %H:%M:%S')" 8 46
+                    dialog --title "Синхронизация" --msgbox "Время успешно синхронизировано (UTC):\n$(date '+%Y-%m-%d %H:%M:%S')" 8 48
                 else
-                    dialog --title "Ошибка" --msgbox "Не удалось получить время.\nПроверьте подключение к Wi-Fi." 8 44
+                    dialog --title "Ошибка" --msgbox "Не удалось получить время.\nПроверьте доступ в интернет." 8 44
                 fi
                 ;;
             0) break ;;

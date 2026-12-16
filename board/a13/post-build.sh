@@ -253,13 +253,13 @@ wifi_menu() {
             "1" "Найти и подключиться к сети" \
             "2" "Статус подключения" \
             "3" "Отключиться от сети" \
-            "0" "Назад в главное меню" 3>&1 1>&2 2>&3)
-        [ $? -ne 0 ] && break
+            "0" "Назад" 3>&1 1>&2 2>&3)
+        [ $? -ne 0 ] && exit 0
         case "$CHOICE" in
             1) wifi_connect ;;
             2) wifi_status ;;
             3) wifi_disconnect ;;
-            0) break ;;
+            0) return ;;
         esac
     done
 }
@@ -277,7 +277,8 @@ brightness_menu() {
         "75"  "75%  (Высокая)" \
         "100" "100% (Максимальная)" \
         "0"   "Назад" 3>&1 1>&2 2>&3)
-    [ $? -ne 0 ] || [ "$LVL" = "0" ] && return
+    [ $? -ne 0 ] && exit 0
+    [ "$LVL" = "0" ] && return
     echo "$LVL" > "$BL_PATH/brightness" 2>/dev/null
     echo "$LVL" > /etc/backlight.conf
     dialog --title "Яркость подсветки" --msgbox "Установлена яркость: ${LVL}%\nСохранено для следующей загрузки." 8 44
@@ -285,19 +286,19 @@ brightness_menu() {
 
 datetime_menu() {
     while true; do
-        NOW=$(date "+%Y-%m-%d %H:%M:%S")
+        NOW=$(TZ="EET-2EEST,M3.5.0/3,M10.5.0/4" date "+%Y-%m-%d %H:%M:%S")
         CHOICE=$(dialog --title "Дата и время" --menu "Текущее время: $NOW" 13 50 4 \
             "1" "Установить дату и время вручную" \
-            "2" "Синхронизировать по интернету (NTP)" \
+            "2" "Синхронизировать по интернету" \
             "0" "Назад" 3>&1 1>&2 2>&3)
-        [ $? -ne 0 ] && break
+        [ $? -ne 0 ] && exit 0
         case "$CHOICE" in
             1)
                 NEW_DT=$(dialog --title "Ввод даты и времени" --inputbox "Введите в формате ГГГГ-ММ-ДД ЧЧ:ММ:СС" 9 48 "$NOW" 3>&1 1>&2 2>&3)
                 if [ $? -eq 0 ] && [ -n "$NEW_DT" ]; then
-                    if date -s "$NEW_DT" >/dev/null 2>&1; then
+                    if TZ="EET-2EEST,M3.5.0/3,M10.5.0/4" date -s "$NEW_DT" >/dev/null 2>&1; then
                         hwclock -w 2>/dev/null || true
-                        dialog --title "Дата и время" --msgbox "Время установлено и записано в часы RTC:\n$(date '+%Y-%m-%d %H:%M:%S')" 8 48
+                        dialog --title "Дата и время" --msgbox "Время установлено и записано в часы RTC:\n$(TZ='EET-2EEST,M3.5.0/3,M10.5.0/4' date '+%Y-%m-%d %H:%M:%S')" 8 48
                     else
                         dialog --title "Ошибка" --msgbox "Неверный формат даты/времени!" 7 40
                     fi
@@ -308,12 +309,12 @@ datetime_menu() {
                 HTTP_DATE=$(wget -S --spider -T 5 http://1.1.1 2>&1 | awk -F': ' '/^[[:space:]]*Date:/ {print $2; exit}')
                 if [ -n "$HTTP_DATE" ] && date -u -s "$HTTP_DATE" >/dev/null 2>&1; then
                     hwclock -w 2>/dev/null || true
-                    dialog --title "Синхронизация" --msgbox "Время успешно синхронизировано (UTC):\n$(date '+%Y-%m-%d %H:%M:%S')" 8 48
+                    dialog --title "Синхронизация" --msgbox "Время синхронизировано (Киев):\n$(TZ='EET-2EEST,M3.5.0/3,M10.5.0/4' date '+%Y-%m-%d %H:%M:%S')" 8 48
                 else
                     dialog --title "Ошибка" --msgbox "Не удалось получить время.\nПроверьте доступ в интернет." 8 44
                 fi
                 ;;
-            0) break ;;
+            0) return ;;
         esac
     done
 }
@@ -323,14 +324,14 @@ settings_menu() {
         CHOICE=$(dialog --title "Настройки" --menu "Выберите параметр:" 14 52 5 \
             "1" "Яркость подсветки" \
             "2" "Звук (alsamixer, выход: Esc)" \
-            "3" "Дата и время (часы RTC)" \
+            "3" "Дата и время" \
             "0" "Назад" 3>&1 1>&2 2>&3)
-        [ $? -ne 0 ] && break
+        [ $? -ne 0 ] && exit 0
         case "$CHOICE" in
             1) brightness_menu ;;
             2) alsamixer ;;
             3) datetime_menu ;;
-            0) break ;;
+            0) return ;;
         esac
     done
 }
@@ -368,12 +369,12 @@ system_menu() {
             "2" "Диспетчер задач (top, выход: q)" \
             "3" "Перезагрузить планшет" \
             "0" "Назад" 3>&1 1>&2 2>&3)
-        [ $? -ne 0 ] && break
+        [ $? -ne 0 ] && exit 0
         case "$CHOICE" in
             1) system_info ;;
             2) top ;;
             3) reboot ;;
-            0) break ;;
+            0) return ;;
         esac
     done
 }
@@ -402,7 +403,7 @@ main_menu() {
             "5" "Система" \
             "6" "О сборке" \
             "0" "Вернуться в Midnight Commander" 3>&1 1>&2 2>&3)
-        [ $? -ne 0 ] && break
+        [ $? -ne 0 ] && exit 0
         case "$CHOICE" in
             1) wifi_menu ;;
             2) settings_menu ;;
@@ -410,18 +411,18 @@ main_menu() {
             4) dialog --title "Мультимедиа" --msgbox "Раздел «Мультимедиа» будет добавлен на следующем этапе." 7 52 ;;
             5) system_menu ;;
             6) about_box ;;
-            0) break ;;
+            0) exit 0 ;;
         esac
     done
 }
 
 case "$1" in
-    wifi) wifi_menu ;;
-    settings) settings_menu ;;
-    archive) dialog --title "Архиватор" --msgbox "Раздел «Архиватор» будет добавлен на следующем этапе." 7 52 ;;
-    media) dialog --title "Мультимедиа" --msgbox "Раздел «Мультимедиа» будет добавлен на следующем этапе." 7 52 ;;
-    system) system_menu ;;
-    about) about_box ;;
+    wifi) wifi_menu; main_menu ;;
+    settings) settings_menu; main_menu ;;
+    archive) dialog --title "Архиватор" --msgbox "Раздел «Архиватор» будет добавлен на следующем этапе." 7 52; main_menu ;;
+    media) dialog --title "Мультимедиа" --msgbox "Раздел «Мультимедиа» будет добавлен на следующем этапе." 7 52; main_menu ;;
+    system) system_menu; main_menu ;;
+    about) about_box; main_menu ;;
     *) main_menu ;;
 esac
 EOF

@@ -338,18 +338,73 @@ datetime_menu() {
     done
 }
 
+skin_menu() {
+    MC_INI="/root/.config/mc/ini"
+    CUR_SKIN=$(awk -F'=' '/^skin=/ {print $2}' "$MC_INI" 2>/dev/null || echo "default")
+    SKIN=$(dialog --title "Цветовая тема MC" --menu "Текущая тема: ${CUR_SKIN:-default}\nВыберите тему (применится при возврате в MC):" 15 54 6 \
+        "default"      "Классическая синяя (default)" \
+        "dark"         "Тёмная контрастная (dark)" \
+        "gotar"        "Тёмная зелёно-жёлтая (gotar)" \
+        "nicedark"     "Мягкая тёмно-серая (nicedark)" \
+        "double-lines" "Двойные рамки (double-lines)" \
+        "0"            "Назад" 3>&1 1>&2 2>&3)
+    [ $? -ne 0 ] && exit 0
+    [ "$SKIN" = "0" ] && return
+    if grep -q "^skin=" "$MC_INI" 2>/dev/null; then
+        sed -i "s/^skin=.*/skin=$SKIN/" "$MC_INI"
+    else
+        echo "skin=$SKIN" >> "$MC_INI"
+    fi
+    dialog --title "Цветовая тема" --msgbox "Тема «$SKIN» сохранена.\nЧтобы она применилась сразу, перезапустите MC (F10)." 8 52
+}
+
+power_menu() {
+    CUR_BLK=$(cat /etc/blank.conf 2>/dev/null || echo "0")
+    BLK=$(dialog --title "Энергосбережение" --menu "Гашение экрана при бездействии (сейчас: ${CUR_BLK} мин):" 15 54 6 \
+        "0"  "Не выключать экран (0 мин)" \
+        "1"  "Через 1 минуту" \
+        "3"  "Через 3 минуты" \
+        "5"  "Через 5 минут" \
+        "10" "Через 10 минут" \
+        "b"  "Назад" 3>&1 1>&2 2>&3)
+    [ $? -ne 0 ] && exit 0
+    [ "$BLK" = "b" ] && return
+    echo "$BLK" > /etc/blank.conf
+    setterm -blank "$BLK" -powersave powerdown >/dev/tty1 2>/dev/null || true
+    dialog --title "Энергосбережение" --msgbox "Таймер гашения экрана установлен: ${BLK} мин." 7 48
+}
+
+sound_test() {
+    dialog --title "Тест звука" --infobox "Воспроизведение тестового сигнала..." 5 44
+    awk 'BEGIN {
+        for (i = 0; i < 44100; i++) {
+            freq = (i < 22050) ? 440 : 660;
+            val = int(12000 * sin(2 * 3.14159 * freq * i / 44100));
+            lo = val % 256; if (lo < 0) lo += 256;
+            hi = int(val / 256) % 256; if (hi < 0) hi += 256;
+            printf "%c%c%c%c", lo, hi, lo, hi;
+        }
+    }' | aplay -q -f S16_LE -r 44100 -c 2 2>/dev/null || true
+}
+
 settings_menu() {
     while true; do
-        CHOICE=$(dialog --title "Настройки" --menu "Выберите параметр:" 14 52 5 \
+        CHOICE=$(dialog --title "Настройки" --menu "Выберите параметр:" 16 54 7 \
             "1" "Яркость подсветки" \
             "2" "Звук (alsamixer, выход: Esc)" \
-            "3" "Дата и время" \
+            "3" "Тест звука" \
+            "4" "Дата и время" \
+            "5" "Цветовая тема" \
+            "6" "Энергосбережение" \
             "0" "Назад" 3>&1 1>&2 2>&3)
         [ $? -ne 0 ] && exit 0
         case "$CHOICE" in
             1) brightness_menu ;;
             2) alsamixer ;;
-            3) datetime_menu ;;
+            3) sound_test ;;
+            4) datetime_menu ;;
+            5) skin_menu ;;
+            6) power_menu ;;
             0) return ;;
         esac
     done

@@ -377,7 +377,8 @@ skin_menu() {
     [ "$SKIN" = "0" ] && return
     sed -i '/^skin=/d' "$MC_INI"
     sed -i "/^\[Midnight-Commander\]/a skin=$SKIN" "$MC_INI"
-    dialog --title "Цветовая тема" --msgbox "Тема «$SKIN» сохранена.\nПерезапустите MC (F10), чтобы применить." 8 50
+    killall -9 mc 2>/dev/null || true
+    exit 0
 }
 
 power_menu() {

@@ -293,14 +293,28 @@ brightness_menu() {
 }
 
 timezone_menu() {
-    TZ_SEL=$(dialog --title "Часовой пояс" --menu "Выберите ваш часовой пояс:" 15 52 6 \
+    CUR_TZ=$(cat /etc/TZ 2>/dev/null || echo "EET-2EEST,M3.5.0/3,M10.5.0/4")
+    case "$CUR_TZ" in
+        "UTC0") CUR_NAME="UTC+0 (Всемирное время)" ;;
+        "CET-1CEST,M3.5.0,M10.5.0/3") CUR_NAME="UTC+1/+2 (Центральная Европа)" ;;
+        "EET-2EEST,M3.5.0/3,M10.5.0/4") CUR_NAME="UTC+2/+3 (Киев / Восточная Европа)" ;;
+        "MSK-3") CUR_NAME="UTC+3 (Минск / Москва)" ;;
+        "SAMT-4") CUR_NAME="UTC+4 (Самара / Баку / Тбилиси)" ;;
+        "YEKT-5") CUR_NAME="UTC+5 (Екатеринбург / Ташкент)" ;;
+        *) CUR_NAME="$CUR_TZ" ;;
+    esac
+
+    TZ_SEL=$(dialog --title "Часовой пояс" --menu "Текущий пояс: $CUR_NAME\nВыберите часовой пояс:" 16 56 7 \
         "UTC0" "UTC+0 (Всемирное время)" \
         "CET-1CEST,M3.5.0,M10.5.0/3" "UTC+1/+2 (Центральная Европа)" \
         "EET-2EEST,M3.5.0/3,M10.5.0/4" "UTC+2/+3 (Киев / Восточная Европа)" \
         "MSK-3" "UTC+3 (Минск / Москва)" \
         "SAMT-4" "UTC+4 (Самара / Баку / Тбилиси)" \
-        "YEKT-5" "UTC+5 (Екатеринбург / Ташкент)" 3>&1 1>&2 2>&3)
-    [ $? -ne 0 ] && return
+        "YEKT-5" "UTC+5 (Екатеринбург / Ташкент)" \
+        "0" "Назад" 3>&1 1>&2 2>&3)
+    [ $? -ne 0 ] && exit 0
+    [ "$TZ_SEL" = "0" ] && return
+
     echo "$TZ_SEL" > /etc/TZ
     export TZ="$TZ_SEL"
     dialog --title "Часовой пояс" --msgbox "Часовой пояс сохранён.\nТекущее местное время:\n$(date '+%Y-%m-%d %H:%M:%S')" 8 46
@@ -321,7 +335,7 @@ datetime_menu() {
                 NEW_DT=$(dialog --title "Ввод даты и времени" --inputbox "Введите в формате ГГГГ-ММ-ДД ЧЧ:ММ:СС" 9 48 "$NOW" 3>&1 1>&2 2>&3)
                 if [ $? -eq 0 ] && [ -n "$NEW_DT" ]; then
                     if date -s "$NEW_DT" >/dev/null 2>&1; then
-                        hwclock -w 2>/dev/null || true
+                        hwclock -w -u 2>/dev/null || true
                         dialog --title "Дата и время" --msgbox "Время установлено и записано в часы RTC:\n$(date '+%Y-%m-%d %H:%M:%S')" 8 48
                     else
                         dialog --title "Ошибка" --msgbox "Неверный формат даты/времени!" 7 40
@@ -330,9 +344,14 @@ datetime_menu() {
                 ;;
             2)
                 dialog --title "Синхронизация" --infobox "Запрос точного времени..." 5 38
-                HTTP_DATE=$(wget -q -S -T 5 -O /dev/null http://1.1.1.1.1 2>&1 | awk -F': ' '/^[[:space:]]*Date:/ {print $2; exit}')
+                HTTP_DATE=$(wget -q -S -T 5 -O /dev/null http://google.com 2>&1 | awk '/^[[:space:]]*Date:/ {
+                    m["Jan"]="01"; m["Feb"]="02"; m["Mar"]="03"; m["Apr"]="04";
+                    m["May"]="05"; m["Jun"]="06"; m["Jul"]="07"; m["Aug"]="08";
+                    m["Sep"]="09"; m["Oct"]="10"; m["Nov"]="11"; m["Dec"]="12";
+                    printf "%s-%s-%02d %s\n", $5, m[$4], $3, $6; exit
+                }')
                 if [ -n "$HTTP_DATE" ] && date -u -s "$HTTP_DATE" >/dev/null 2>&1; then
-                    hwclock -w 2>/dev/null || true
+                    hwclock -w -u 2>/dev/null || true
                     dialog --title "Синхронизация" --msgbox "Время синхронизировано:\n$(date '+%Y-%m-%d %H:%M:%S')" 8 46
                 else
                     dialog --title "Ошибка" --msgbox "Не удалось получить время.\nПроверьте доступ в интернет." 8 44

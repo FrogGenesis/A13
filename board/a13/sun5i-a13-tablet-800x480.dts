@@ -95,6 +95,14 @@
 			#gpio-cells = <2>;
 		};
 
+    ac_power_supply: ac-power-supply {
+			compatible = "x-powers,axp202-ac-power-supply";
+		};
+
+		battery_power_supply: battery-power-supply {
+			compatible = "x-powers,axp209-battery-power-supply";
+		};
+
 		regulators {
 			x-powers,dcdc-freq = <1500>;
 

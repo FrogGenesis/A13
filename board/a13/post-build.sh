@@ -35,6 +35,7 @@ confirm_exit=false
 use_internal_view=true
 use_internal_edit=true
 mouse_move_pages=true
+auto_menu=true
 EOF
 
 # Сборка boot.scr из boot.cmd

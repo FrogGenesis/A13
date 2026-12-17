@@ -467,13 +467,12 @@ F10     - Перезапустить оболочку" 15 54
 }
 
 case "$1" in
-    wifi) wifi_menu; main_menu ;;
-    settings) settings_menu; main_menu ;;
-    archive) dialog --title "Архиватор" --msgbox "Раздел «Архиватор» будет добавлен на следующем этапе." 7 52; main_menu ;;
-    media) dialog --title "Мультимедиа" --msgbox "Раздел «Мультимедиа» будет добавлен на следующем этапе." 7 52; main_menu ;;
-    system) system_menu; main_menu ;;
-    about) about_box; main_menu ;;
-    *) main_menu ;;
+    wifi) wifi_menu ;;
+    settings) settings_menu ;;
+    archive) dialog --title "Архиватор" --msgbox "Раздел «Архиватор» будет добавлен на следующем этапе." 7 52 ;;
+    media) dialog --title "Мультимедиа" --msgbox "Раздел «Мультимедиа» будет добавлен на следующем этапе." 7 52 ;;
+    system) system_menu ;;
+    about) about_box ;;
 esac
 EOF
 chmod +x "${TARGET_DIR}/usr/bin/tablet-menu"

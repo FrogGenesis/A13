@@ -482,6 +482,21 @@ mkdir -p "${TARGET_DIR}/root/.config/mc"
 cat << 'EOF' > "${TARGET_DIR}/root/.config/mc/menu"
 shell_patterns=0
 
-m       Меню планшета P7110
-        /usr/bin/tablet-menu
+w       Wi-Fi
+        /usr/bin/tablet-menu wifi
+
+s       Настройки
+        /usr/bin/tablet-menu settings
+
+a       Архиватор
+        /usr/bin/tablet-menu archive
+
+m       Мультимедиа
+        /usr/bin/tablet-menu media
+
+i       Система
+        /usr/bin/tablet-menu system
+
+o       О сборке
+        /usr/bin/tablet-menu about
 EOF

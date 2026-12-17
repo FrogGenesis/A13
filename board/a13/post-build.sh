@@ -37,6 +37,8 @@ use_internal_edit=true
 mouse_move_pages=true
 EOF
 
+echo "EET-2EEST,M3.5.0/3,M10.5.0/4" > "${TARGET_DIR}/etc/TZ"
+
 # Сборка boot.scr из boot.cmd
 if [ -f "$BOARD_DIR/boot.cmd" ]; then
     mkdir -p "$IMAGES_DIR"

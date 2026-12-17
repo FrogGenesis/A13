@@ -466,29 +466,6 @@ Ctrl+O  - Свернуть в командную строку
 F10     - Перезапустить оболочку" 15 54
 }
 
-main_menu() {
-    while true; do
-        CHOICE=$(dialog --title "Меню планшета P7110" --menu "Выберите раздел:" 15 48 7 \
-            "1" "Wi-Fi" \
-            "2" "Настройки" \
-            "3" "Архиватор" \
-            "4" "Мультимедиа" \
-            "5" "Система" \
-            "6" "О сборке" \
-            "0" "Отмена" 3>&1 1>&2 2>&3)
-        [ $? -ne 0 ] && exit 0
-        case "$CHOICE" in
-            1) wifi_menu ;;
-            2) settings_menu ;;
-            3) dialog --title "Архиватор" --msgbox "Раздел «Архиватор» будет добавлен на следующем этапе." 7 52 ;;
-            4) dialog --title "Мультимедиа" --msgbox "Раздел «Мультимедиа» будет добавлен на следующем этапе." 7 52 ;;
-            5) system_menu ;;
-            6) about_box ;;
-            0) exit 0 ;;
-        esac
-    done
-}
-
 case "$1" in
     wifi) wifi_menu; main_menu ;;
     settings) settings_menu; main_menu ;;

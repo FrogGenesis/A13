@@ -487,18 +487,24 @@ shell_patterns=0
 w       Wi-Fi
         /usr/bin/tablet-menu wifi
 
-s       Настройки
+s       Настройка
         /usr/bin/tablet-menu settings
 
-a       Архиватор
-        /usr/bin/tablet-menu archive
-
-m       Мультимедиа
-        /usr/bin/tablet-menu media
+d       Диагностика
+        /usr/bin/tablet-menu diag
 
 i       Система
         /usr/bin/tablet-menu system
 
-o       О сборке
+m       Мультимедиа
+        /usr/bin/tablet-menu media
+
+p       Программы
+        /usr/bin/tablet-menu apps
+
+g       Игры
+        /usr/bin/tablet-menu games
+
+o       О системе
         /usr/bin/tablet-menu about
 EOF

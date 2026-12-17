@@ -444,9 +444,22 @@ system_info() {
     DISK_INFO=$(df -h / | awk 'NR==2 {printf "Занято: %s из %s (%s)", $3, $2, $5}')
     UP_INFO=$(uptime | sed 's/^.*up /Работает: /; s/,  load.*//')
     IP_INFO=$(ip -4 addr show wlan0 2>/dev/null | awk '/inet / {print $2}' | head -n 1)
-    BAT_CAP=$(cat /sys/class/power_supply/*battery*/capacity 2>/dev/null | head -n 1)
-    BAT_VOLT=$(awk '{printf "%.2f В", $1/1000000}' /sys/class/power_supply/*battery*/voltage_now 2>/dev/null | head -n 1)
-    BAT_LINE="Батарея: ${BAT_CAP:-н/д}% (${BAT_VOLT:-н/д})"
+
+    BAT_DIR="/sys/class/power_supply/axp20x-battery"
+    if [ -d "$BAT_DIR" ]; then
+        BAT_CAP=$(cat "$BAT_DIR/capacity" 2>/dev/null || echo "н/д")
+        BAT_VOLT=$(awk '{printf "%.2f В", $1/1000000}' "$BAT_DIR/voltage_now" 2>/dev/null || echo "н/д")
+        BAT_STAT=$(cat "$BAT_DIR/status" 2>/dev/null)
+        case "$BAT_STAT" in
+            Charging) BAT_ST="заряжается" ;;
+            Discharging) BAT_ST="от батареи" ;;
+            Full) BAT_ST="заряжена" ;;
+            *) BAT_ST="$BAT_STAT" ;;
+        esac
+        BAT_LINE="Батарея: ${BAT_CAP}% (${BAT_VOLT}, ${BAT_ST})"
+    else
+        BAT_LINE="Батарея: н/д"
+    fi
 
     dialog --title "Информация о системе" --msgbox \
 "Процессор: ${CPU_HW:-ARMv7} ($CPU_FREQ)
@@ -456,6 +469,7 @@ $BAT_LINE
 Wi-Fi IP: ${IP_INFO:-не подключён}
 $UP_INFO" 13 58
 }
+
 
 system_menu() {
     while true; do

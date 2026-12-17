@@ -455,7 +455,7 @@ system_menu() {
 about_box() {
     KVER=$(uname -r)
     dialog --title "О сборке" --msgbox \
-"Устройство: Планшет P7110 (Allwinner A13)
+"Устройство: P7110 (Allwinner A13)
 Система: Minimal Linux (Buildroot 2024.02.8)
 Ядро: Linux $KVER
 Оболочка: Midnight Commander (UTF-8)
@@ -469,13 +469,13 @@ F10     - Перезапустить оболочку" 15 54
 main_menu() {
     while true; do
         CHOICE=$(dialog --title "Меню планшета P7110" --menu "Выберите раздел:" 15 48 7 \
-            "1" "Wi-Fi (Сети и подключение)" \
+            "1" "Wi-Fi" \
             "2" "Настройки" \
             "3" "Архиватор" \
             "4" "Мультимедиа" \
             "5" "Система" \
             "6" "О сборке" \
-            "0" "Вернуться в Midnight Commander" 3>&1 1>&2 2>&3)
+            "0" "Отмена" 3>&1 1>&2 2>&3)
         [ $? -ne 0 ] && exit 0
         case "$CHOICE" in
             1) wifi_menu ;;

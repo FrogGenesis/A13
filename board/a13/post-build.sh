@@ -345,7 +345,7 @@ datetime_menu() {
 skin_menu() {
     MC_INI="/root/.config/mc/ini"
     CUR_SKIN=$(awk -F'=' '/^skin=/ {print $2}' "$MC_INI" 2>/dev/null || echo "default")
-    SKIN=$(dialog --title "Цветовая тема MC" --menu "Текущая тема: ${CUR_SKIN:-default}\nВыберите тему (применится при возврате в MC):" 15 54 6 \
+    SKIN=$(dialog --title "Цветовая тема MC" --menu "Текущая тема: ${CUR_SKIN:-default}\nВыберите тему:" 15 54 6 \
         "default"      "Классическая синяя (default)" \
         "dark"         "Тёмная контрастная (dark)" \
         "gotar"        "Тёмная зелёно-жёлтая (gotar)" \
@@ -354,12 +354,9 @@ skin_menu() {
         "0"            "Назад" 3>&1 1>&2 2>&3)
     [ $? -ne 0 ] && exit 0
     [ "$SKIN" = "0" ] && return
-    if grep -q "^skin=" "$MC_INI" 2>/dev/null; then
-        sed -i "s/^skin=.*/skin=$SKIN/" "$MC_INI"
-    else
-        echo "skin=$SKIN" >> "$MC_INI"
-    fi
-    dialog --title "Цветовая тема" --msgbox "Тема «$SKIN» сохранена.\nЧтобы она применилась сразу, перезапустите MC (F10)." 8 52
+    sed -i '/^skin=/d' "$MC_INI"
+    sed -i "/^\[Midnight-Commander\]/a skin=$SKIN" "$MC_INI"
+    dialog --title "Цветовая тема" --msgbox "Тема «$SKIN» сохранена.\nПерезапустите MC (F10), чтобы применить." 8 50
 }
 
 power_menu() {
@@ -374,19 +371,17 @@ power_menu() {
     [ $? -ne 0 ] && exit 0
     [ "$BLK" = "b" ] && return
     echo "$BLK" > /etc/blank.conf
-    setterm -blank "$BLK" -powersave powerdown >/dev/tty1 2>/dev/null || true
+    printf "\033[9;%s]" "$BLK" > /dev/tty1 2>/dev/null || true
     dialog --title "Энергосбережение" --msgbox "Таймер гашения экрана установлен: ${BLK} мин." 7 48
 }
 
 sound_test() {
-    dialog --title "Тест звука" --infobox "Воспроизведение тестового сигнала..." 5 44
+    dialog --title "Тест звука" --infobox "Воспроизведение звукового сигнала..." 5 44
     awk 'BEGIN {
-        for (i = 0; i < 44100; i++) {
-            freq = (i < 22050) ? 440 : 660;
-            val = int(12000 * sin(2 * 3.14159 * freq * i / 44100));
-            lo = val % 256; if (lo < 0) lo += 256;
-            hi = int(val / 256) % 256; if (hi < 0) hi += 256;
-            printf "%c%c%c%c", lo, hi, lo, hi;
+        for (i = 0; i < 66000; i++) {
+            p = (i < 33000) ? 44 : 28;
+            v = ((i % p) < (p / 2)) ? "\x20\x30" : "\xe0\xcf";
+            printf "%s%s", v, v;
         }
     }' | aplay -q -f S16_LE -r 44100 -c 2 2>/dev/null || true
 }

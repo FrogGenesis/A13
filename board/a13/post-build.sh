@@ -60,7 +60,7 @@ case "$1" in
           fi
           if [ -f /etc/blank.conf ]; then
             BLK=$(cat /etc/blank.conf)
-            [ -n "$BLK" ] && setterm -blank "$BLK" -powersave powerdown >/dev/tty1 2>/dev/null || true
+            [ -n "$BLK" ] && printf "\033[9;%s]" "$BLK" > /dev/tty1 2>/dev/null || true
           fi
           break
         fi

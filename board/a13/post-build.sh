@@ -469,9 +469,11 @@ F10     - Перезапустить оболочку" 15 54
 case "$1" in
     wifi) wifi_menu ;;
     settings) settings_menu ;;
-    archive) dialog --title "Архиватор" --msgbox "Раздел «Архиватор» будет добавлен на следующем этапе." 7 52 ;;
-    media) dialog --title "Мультимедиа" --msgbox "Раздел «Мультимедиа» будет добавлен на следующем этапе." 7 52 ;;
+    diag) dialog --title "Диагностика" --msgbox "Раздел \"Диагностика\" в разработке." 7 44 ;;
     system) system_menu ;;
+    media) dialog --title "Мультимедиа" --msgbox "Раздел \"Мультимедиа\" в разработке." 7 44 ;;
+    apps) dialog --title "Программы" --msgbox "Раздел \"Программы\" в разработке." 7 42 ;;
+    games) dialog --title "Игры" --msgbox "Раздел \"Игры\" в разработке." 7 38 ;;
     about) about_box ;;
 esac
 EOF

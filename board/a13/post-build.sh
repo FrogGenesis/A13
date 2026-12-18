@@ -378,7 +378,6 @@ skin_menu() {
         "3" "darkfar" \
         "4" "nicedark" \
         "5" "double-lines" \
-        "6" "mc46" \
         "0" "Назад" 3>&1 1>&2 2>&3)
     [ $? -ne 0 ] && exit 0
     case "$CHOICE" in
@@ -387,7 +386,6 @@ skin_menu() {
         3) SKIN="darkfar" ;;
         4) SKIN="nicedark" ;;
         5) SKIN="double-lines" ;;
-        6) SKIN="mc46" ;;
         0) return ;;
     esac
     sed -i '/^skin=/d' "$MC_INI"

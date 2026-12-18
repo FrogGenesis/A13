@@ -372,15 +372,22 @@ datetime_menu() {
 skin_menu() {
     MC_INI="/root/.config/mc/ini"
     CUR_SKIN=$(awk -F'=' '/^skin=/ {print $2}' "$MC_INI" 2>/dev/null || echo "default")
-    SKIN=$(dialog --title "Цветовая тема MC" --menu "Текущая тема: ${CUR_SKIN:-default}\nВыберите тему:" 15 54 6 \
-        "default"      "Классическая синяя (default)" \
-        "dark"         "Тёмная контрастная (dark)" \
-        "gotar"        "Тёмная зелёно-жёлтая (gotar)" \
-        "nicedark"     "Мягкая тёмно-серая (nicedark)" \
-        "double-lines" "Двойные рамки (double-lines)" \
-        "0"            "Назад" 3>&1 1>&2 2>&3)
+    CHOICE=$(dialog --title "Цветовая тема MC" --menu "Текущая тема: ${CUR_SKIN:-default}\nВыберите тему:" 15 54 6 \
+        "1" "Классическая синяя (default)" \
+        "2" "Тёмная контрастная (dark)" \
+        "3" "Классическая 16-цветная (darkfar)" \
+        "4" "Мягкая тёмно-серая (nicedark)" \
+        "5" "Двойные рамки (double-lines)" \
+        "0" "Назад" 3>&1 1>&2 2>&3)
     [ $? -ne 0 ] && exit 0
-    [ "$SKIN" = "0" ] && return
+    case "$CHOICE" in
+        1) SKIN="default" ;;
+        2) SKIN="dark" ;;
+        3) SKIN="darkfar" ;;
+        4) SKIN="nicedark" ;;
+        5) SKIN="double-lines" ;;
+        0) return ;;
+    esac
     sed -i '/^skin=/d' "$MC_INI"
     sed -i "/^\[Midnight-Commander\]/a skin=$SKIN" "$MC_INI"
     killall -9 mc 2>/dev/null || true

@@ -554,54 +554,6 @@ diag_net_test() {
     rm -f "$TMP"
 }
 
-diag_dmesg_lsmod() {
-    TMP="/tmp/diag_klog.txt"
-    {
-        echo "=== ЗАГРУЖЕННЫЕ МОДУЛИ (lsmod) ==="
-        lsmod 2>&1 || true
-        echo ""
-        echo "=== ОШИБКИ / ПРЕДУПРЕЖДЕНИЯ DMESG ==="
-        dmesg | grep -iE "err|warn|fail|axp|sunxi|drm|panel|mmc|mtd|nand|usb|rtl" | tail -n 120 || dmesg | tail -n 80
-    } > "$TMP"
-    dialog --title "Журнал ядра и модули" --textbox "$TMP" 24 78
-    rm -f "$TMP"
-}
-
-diag_usb_input() {
-    TMP="/tmp/diag_usb.txt"
-    {
-        echo "=== USB УСТРОЙСТВА (lsusb) ==="
-        lsusb 2>&1 || true
-        echo ""
-        echo "=== УСТРОЙСТВА ВВОДА (/dev/input) ==="
-        ls -la /dev/input 2>&1 || true
-        echo ""
-        awk '/^N: Name=|^H: Handlers=/ {print}' /proc/bus/input/devices 2>/dev/null || true
-    } > "$TMP"
-    dialog --title "USB и устройства ввода" --textbox "$TMP" 22 76
-    rm -f "$TMP"
-}
-
-diag_storage_nand() {
-    TMP="/tmp/diag_mtd.txt"
-    {
-        echo "=== БЛОЧНЫЕ УСТРОЙСТВА (SD / MMC / LOOP) ==="
-        lsblk -o NAME,SIZE,TYPE,MOUNTPOINT,FSTYPE 2>/dev/null || cat /proc/partitions
-        echo ""
-        echo "=== РАЗДЕЛЫ MTD (/proc/mtd) ==="
-        cat /proc/mtd 2>/dev/null || true
-        echo ""
-        echo "=== ИНФОРМАЦИЯ MTD (mtdinfo) ==="
-        if [ -e /dev/mtd0 ]; then
-            mtdinfo /dev/mtd0 2>&1 || true
-        else
-            echo "MTD-устройства не обнаружены (NAND не проброшен или не включён в DTS/ядре)."
-        fi
-    } > "$TMP"
-    dialog --title "Флеш-память (SD / NAND)" --textbox "$TMP" 24 78
-    rm -f "$TMP"
-}
-
 diag_menu() {
     while true; do
         CHOICE=$(dialog --title "Диагностика" --menu "Выберите инструмент:" 16 58 7 \

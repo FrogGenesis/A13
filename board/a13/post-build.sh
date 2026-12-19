@@ -508,8 +508,11 @@ system_menu() {
     while true; do
         CHOICE=$(dialog --title "Система" --menu "Выберите раздел:" 14 52 5 \
             "1" "Сводка о системе и батарее" \
+            "3" "Журнал ядра (dmesg) и модули (lsmod)" \
             "2" "Диспетчер задач (htop, выход: F10/q)" \
+            "5" "Флеш-память SD (mtdinfo)" \
             "3" "Анализатор диска (ncdu, выход: q)" \
+            "4" "USB и устройства ввода (lsusb, input)" \
             "4" "Перезагрузить планшет..." \
             "0" "Выход" 3>&1 1>&2 2>&3)
         [ $? -ne 0 ] && exit 0
@@ -604,17 +607,11 @@ diag_menu() {
         CHOICE=$(dialog --title "Диагностика" --menu "Выберите инструмент:" 16 58 7 \
             "1" "Трафик по соединениям (iftop, выход: q)" \
             "2" "Тест сети и интернета (ip/ping/wget)" \
-            "3" "Журнал ядра (dmesg) и модули (lsmod)" \
-            "4" "USB и устройства ввода (lsusb, input)" \
-            "5" "Флеш-память SD (mtdinfo)" \
             "0" "Выход" 3>&1 1>&2 2>&3)
         [ $? -ne 0 ] && exit 0
         case "$CHOICE" in
             1) if ip link show wlan0 >/dev/null 2>&1; then iftop -i wlan0; else iftop; fi ;;
             2) diag_net_test ;;
-            3) diag_dmesg_lsmod ;;
-            4) diag_usb_input ;;
-            5) diag_storage_nand ;;
             0) return ;;
         esac
     done

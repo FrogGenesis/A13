@@ -656,7 +656,7 @@ F10     - Перезапустить оболочку" 15 54
 case "$1" in
     wifi) wifi_menu ;;
     settings) settings_menu ;;
-    diag) dialog --title "Диагностика" --msgbox "Раздел \"Диагностика\" в разработке." 7 44 ;;
+    diag) diag_menu ;;
     system) system_menu ;;
     media) dialog --title "Мультимедиа" --msgbox "Раздел \"Мультимедиа\" в разработке." 7 44 ;;
     apps) dialog --title "Программы" --msgbox "Раздел \"Программы\" в разработке." 7 42 ;;

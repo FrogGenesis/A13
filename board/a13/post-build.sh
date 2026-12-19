@@ -490,6 +490,19 @@ Wi-Fi IP: ${IP_INFO:-не подключён}
 $UP_INFO" 13 58
 }
 
+reboot_confirm_menu() {
+    RES=$(dialog --title "Подтверждение перезагрузки" \
+        --checklist "Отметьте пункт и нажмите ОК для перезагрузки:" 10 54 1 \
+        "reboot" "Перезагрузить планшет" off 3>&1 1>&2 2>&3)
+    [ $? -ne 0 ] && return
+    if echo "$RES" | grep -q "reboot"; then
+        clear
+        sync
+        reboot
+    else
+        dialog --title "Перезагрузка" --msgbox "Отменено (галочка не установлена)." 7 44
+    fi
+}
 
 system_menu() {
     while true; do

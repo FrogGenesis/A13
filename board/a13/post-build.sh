@@ -551,23 +551,6 @@ diag_net_test() {
     rm -f "$TMP"
 }
 
-diag_i2c_scan() {
-    TMP="/tmp/diag_i2c.txt"
-    : > "$TMP"
-    for BUS in /dev/i2c-*; do
-        [ -e "$BUS" ] || continue
-        NUM="${BUS##*-}"
-        {
-            echo "=== Шина $BUS (i2cdetect -y $NUM) ==="
-            i2cdetect -y "$NUM" 2>&1 || true
-            echo ""
-        } >> "$TMP"
-    done
-    [ -s "$TMP" ] || echo "Устройства /dev/i2c-* не найдены." > "$TMP"
-    dialog --title "Сканер шины I2C" --textbox "$TMP" 22 74
-    rm -f "$TMP"
-}
-
 diag_dmesg_lsmod() {
     TMP="/tmp/diag_klog.txt"
     {
@@ -621,19 +604,17 @@ diag_menu() {
         CHOICE=$(dialog --title "Диагностика" --menu "Выберите инструмент:" 16 58 7 \
             "1" "Трафик по соединениям (iftop, выход: q)" \
             "2" "Тест сети и интернета (ip/ping/wget)" \
-            "3" "Сканер шины I2C (i2cdetect)" \
-            "4" "Журнал ядра (dmesg) и модули (lsmod)" \
-            "5" "USB и устройства ввода (lsusb, input)" \
-            "6" "Флеш-память SD / NAND (mtdinfo)" \
+            "3" "Журнал ядра (dmesg) и модули (lsmod)" \
+            "4" "USB и устройства ввода (lsusb, input)" \
+            "5" "Флеш-память SD (mtdinfo)" \
             "0" "Выход" 3>&1 1>&2 2>&3)
         [ $? -ne 0 ] && exit 0
         case "$CHOICE" in
             1) if ip link show wlan0 >/dev/null 2>&1; then iftop -i wlan0; else iftop; fi ;;
             2) diag_net_test ;;
-            3) diag_i2c_scan ;;
-            4) diag_dmesg_lsmod ;;
-            5) diag_usb_input ;;
-            6) diag_storage_nand ;;
+            3) diag_dmesg_lsmod ;;
+            4) diag_usb_input ;;
+            5) diag_storage_nand ;;
             0) return ;;
         esac
     done

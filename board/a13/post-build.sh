@@ -523,6 +523,122 @@ system_menu() {
     done
 }
 
+diag_net_test() {
+    TMP="/tmp/diag_net.txt"
+    {
+        echo "=== ИНТЕРФЕЙСЫ И IP ==="
+        ip -br addr 2>/dev/null || ip addr
+        echo ""
+        echo "=== МАРШРУТЫ ==="
+        ip route 2>/dev/null || route -n
+        echo ""
+        echo "=== PING 1.1.1.1 (3 пакета) ==="
+        ping -c 3 -W 2 1.1.1.1 2>&1 || true
+        echo ""
+        echo "=== DNS И СКОРОСТЬ (wget 1 МБ / заголовки) ==="
+        T0=$(date +%s 2>/dev/null || echo 0)
+        if wget -q -T 8 -O /tmp/dl_test.bin http://speed.cloudflare.com/__down?bytes=1048576 2>/dev/null; then
+            T1=$(date +%s 2>/dev/null || echo 0)
+            DT=$((T1 - T0))
+            [ "$DT" -le 0 ] && DT=1
+            echo "Загружено 1 МБ за ~${DT} сек (~$((1024 / DT)) КБ/с)"
+            rm -f /tmp/dl_test.bin
+        else
+            echo "Тест загрузки не прошёл (нет сети/DNS/доступа)"
+        fi
+    } > "$TMP"
+    dialog --title "Тест сети и интернета" --textbox "$TMP" 22 76
+    rm -f "$TMP"
+}
+
+diag_i2c_scan() {
+    TMP="/tmp/diag_i2c.txt"
+    : > "$TMP"
+    for BUS in /dev/i2c-*; do
+        [ -e "$BUS" ] || continue
+        NUM="${BUS##*-}"
+        {
+            echo "=== Шина $BUS (i2cdetect -y $NUM) ==="
+            i2cdetect -y "$NUM" 2>&1 || true
+            echo ""
+        } >> "$TMP"
+    done
+    [ -s "$TMP" ] || echo "Устройства /dev/i2c-* не найдены." > "$TMP"
+    dialog --title "Сканер шины I2C" --textbox "$TMP" 22 74
+    rm -f "$TMP"
+}
+
+diag_dmesg_lsmod() {
+    TMP="/tmp/diag_klog.txt"
+    {
+        echo "=== ЗАГРУЖЕННЫЕ МОДУЛИ (lsmod) ==="
+        lsmod 2>&1 || true
+        echo ""
+        echo "=== ОШИБКИ / ПРЕДУПРЕЖДЕНИЯ DMESG ==="
+        dmesg | grep -iE "err|warn|fail|axp|sunxi|drm|panel|mmc|mtd|nand|usb|rtl" | tail -n 120 || dmesg | tail -n 80
+    } > "$TMP"
+    dialog --title "Журнал ядра и модули" --textbox "$TMP" 24 78
+    rm -f "$TMP"
+}
+
+diag_usb_input() {
+    TMP="/tmp/diag_usb.txt"
+    {
+        echo "=== USB УСТРОЙСТВА (lsusb) ==="
+        lsusb 2>&1 || true
+        echo ""
+        echo "=== УСТРОЙСТВА ВВОДА (/dev/input) ==="
+        ls -la /dev/input 2>&1 || true
+        echo ""
+        awk '/^N: Name=|^H: Handlers=/ {print}' /proc/bus/input/devices 2>/dev/null || true
+    } > "$TMP"
+    dialog --title "USB и устройства ввода" --textbox "$TMP" 22 76
+    rm -f "$TMP"
+}
+
+diag_storage_nand() {
+    TMP="/tmp/diag_mtd.txt"
+    {
+        echo "=== БЛОЧНЫЕ УСТРОЙСТВА (SD / MMC / LOOP) ==="
+        lsblk -o NAME,SIZE,TYPE,MOUNTPOINT,FSTYPE 2>/dev/null || cat /proc/partitions
+        echo ""
+        echo "=== РАЗДЕЛЫ MTD (/proc/mtd) ==="
+        cat /proc/mtd 2>/dev/null || true
+        echo ""
+        echo "=== ИНФОРМАЦИЯ MTD (mtdinfo) ==="
+        if [ -e /dev/mtd0 ]; then
+            mtdinfo /dev/mtd0 2>&1 || true
+        else
+            echo "MTD-устройства не обнаружены (NAND не проброшен или не включён в DTS/ядре)."
+        fi
+    } > "$TMP"
+    dialog --title "Флеш-память (SD / NAND)" --textbox "$TMP" 24 78
+    rm -f "$TMP"
+}
+
+diag_menu() {
+    while true; do
+        CHOICE=$(dialog --title "Диагностика" --menu "Выберите инструмент:" 16 58 7 \
+            "1" "Трафик по соединениям (iftop, выход: q)" \
+            "2" "Тест сети и интернета (ip/ping/wget)" \
+            "3" "Сканер шины I2C (i2cdetect)" \
+            "4" "Журнал ядра (dmesg) и модули (lsmod)" \
+            "5" "USB и устройства ввода (lsusb, input)" \
+            "6" "Флеш-память SD / NAND (mtdinfo)" \
+            "0" "Выход" 3>&1 1>&2 2>&3)
+        [ $? -ne 0 ] && exit 0
+        case "$CHOICE" in
+            1) if ip link show wlan0 >/dev/null 2>&1; then iftop -i wlan0; else iftop; fi ;;
+            2) diag_net_test ;;
+            3) diag_i2c_scan ;;
+            4) diag_dmesg_lsmod ;;
+            5) diag_usb_input ;;
+            6) diag_storage_nand ;;
+            0) return ;;
+        esac
+    done
+}
+
 about_box() {
     KVER=$(uname -r)
     dialog --title "О сборке" --msgbox \

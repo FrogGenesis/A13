@@ -506,16 +506,18 @@ reboot_confirm_menu() {
 
 system_menu() {
     while true; do
-        CHOICE=$(dialog --title "Система" --menu "Выберите раздел:" 13 48 4 \
+        CHOICE=$(dialog --title "Система" --menu "Выберите раздел:" 14 52 5 \
             "1" "Сводка о системе и батарее" \
-            "2" "Диспетчер задач (top, выход: q)" \
-            "3" "Перезагрузить планшет" \
+            "2" "Диспетчер задач (htop, выход: F10/q)" \
+            "3" "Анализатор диска (ncdu, выход: q)" \
+            "4" "Перезагрузить планшет..." \
             "0" "Выход" 3>&1 1>&2 2>&3)
         [ $? -ne 0 ] && exit 0
         case "$CHOICE" in
             1) system_info ;;
-            2) top ;;
-            3) reboot ;;
+            2) htop ;;
+            3) ncdu / ;;
+            4) reboot_confirm_menu ;;
             0) return ;;
         esac
     done

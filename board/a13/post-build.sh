@@ -5,6 +5,8 @@ TARGET_DIR="$1"
 BOARD_DIR="$(dirname "$0")"
 IMAGES_DIR="${BINARIES_DIR:-$TARGET_DIR/../images}"
 HOST_BIN="$(cd "$TARGET_DIR/../host/bin" 2>/dev/null && pwd || true)"
+ROMS_NES="/mnt/roms/nes"
+ROMS_MD="/mnt/roms/md"
 
 [ -n "$HOST_BIN" ] && export PATH="$HOST_BIN:$PATH"
 
@@ -490,6 +492,47 @@ Wi-Fi IP: ${IP_INFO:-не подключён}
 $UP_INFO" 13 58
 }
 
+dmesg_lsmod() {
+    TMP="/tmp/diag_klog.txt"
+    {
+        echo "=== ЗАГРУЖЕННЫЕ МОДУЛИ (lsmod) ==="
+        lsmod 2>&1 || true
+        echo ""
+        echo "=== ОШИБКИ / ПРЕДУПРЕЖДЕНИЯ DMESG ==="
+        dmesg | grep -iE "err|warn|fail|axp|sunxi|drm|panel|mmc|mtd|nand|usb|rtl" | tail -n 120 || dmesg | tail -n 80
+    } > "$TMP"
+    dialog --title "Журнал ядра и модули" --textbox "$TMP" 24 78
+    rm -f "$TMP"
+}
+
+usb_input() {
+    TMP="/tmp/diag_usb.txt"
+    {
+        echo "=== USB УСТРОЙСТВА (lsusb) ==="
+        lsusb 2>&1 || true
+        echo ""
+        echo "=== УСТРОЙСТВА ВВОДА (/dev/input) ==="
+        ls -la /dev/input 2>&1 || true
+        echo ""
+        awk '/^N: Name=|^H: Handlers=/ {print}' /proc/bus/input/devices 2>/dev/null || true
+    } > "$TMP"
+    dialog --title "USB и устройства ввода" --textbox "$TMP" 22 76
+    rm -f "$TMP"
+}
+
+storage() {
+    TMP="/tmp/diag_sd.txt"
+    {
+        echo "=== КАРТА SD (РАЗДЕЛЫ) ==="
+        lsblk -o NAME,SIZE,TYPE,MOUNTPOINT,FSTYPE 2>/dev/null || cat /proc/partitions
+        echo ""
+        echo "=== МЕСТО НА SD ==="
+        df -h 2>/dev/null || true
+    } > "$TMP"
+    dialog --title "SD-карта" --textbox "$TMP" 24 78
+    rm -f "$TMP"
+}
+
 reboot_confirm_menu() {
     RES=$(dialog --title "Подтверждение перезагрузки" \
         --checklist "Отметьте пункт и нажмите ОК для перезагрузки:" 10 54 1 \
@@ -508,19 +551,22 @@ system_menu() {
     while true; do
         CHOICE=$(dialog --title "Система" --menu "Выберите раздел:" 14 52 5 \
             "1" "Сводка о системе и батарее" \
-            "3" "Журнал ядра (dmesg) и модули (lsmod)" \
-            "2" "Диспетчер задач (htop, выход: F10/q)" \
-            "5" "Флеш-память SD (mtdinfo)" \
-            "3" "Анализатор диска (ncdu, выход: q)" \
-            "4" "USB и устройства ввода (lsusb, input)" \
-            "4" "Перезагрузить планшет..." \
+		        "2" "Журнал ядра (dmesg) и модули (lsmod)" \
+            "3" "Диспетчер задач (htop, выход: F10/q)" \
+			      "4" "USB и устройства ввода (lsusb, input)" \
+			      "5" "Флеш-память SD (lsblk, df)" \
+            "6" "Анализатор диска (ncdu, выход: q)" \
+            "7" "Перезагрузить планшет..." \
             "0" "Выход" 3>&1 1>&2 2>&3)
         [ $? -ne 0 ] && exit 0
         case "$CHOICE" in
             1) system_info ;;
-            2) htop ;;
-            3) ncdu / ;;
-            4) reboot_confirm_menu ;;
+			      2) dmesg_lsmod ;;
+            3) htop ;;
+			      4) usb_input ;;
+			      5) storage ;;
+            6) ncdu / ;;
+            7) reboot_confirm_menu ;;
             0) return ;;
         esac
     done
@@ -569,6 +615,57 @@ diag_menu() {
     done
 }
 
+pause_msg() {
+    printf "\nНажмите Enter для возврата в меню..."
+    read -r _
+}
+
+run_rom_picker() {
+    TITLE="$1"
+    ROM_DIR="$2"
+    shift 2
+    CMD="$*"
+
+    ROM=$(dialog --stdout --title "$TITLE — выберите ROM" --fselect "$ROM_DIR/" 16 64)
+    [ -z "$ROM" ] && return
+
+    clear
+    $CMD "$ROM"
+    pause_msg
+}
+
+menu_emulators() {
+    while true; do
+        CHOICE=$(dialog --stdout --title "Эмуляторы" \
+            --menu "Выберите эмулятор:" 12 52 4 \
+            1 "NES / Dendy (FCEUX)" \
+            2 "Sega Mega Drive (PicoDrive)" \
+            0 "Назад")
+        [ $? -ne 0 ] && return
+        case "$CHOICE" in
+            1) run_rom_picker "FCEUX (NES)" "$ROMS_NES" fceux ;;
+            2) run_rom_picker "PicoDrive (MD)" "$ROMS_MD" picodrive ;;
+            0) return ;;
+        esac
+    done
+}
+
+menu_games() {
+    while true; do
+        CHOICE=$(dialog --stdout --title "Игры" \
+            --menu "Выберите пункт:" 12 52 4 \
+            1 "MyMan (Pac-Man в консоли)" \
+            2 "Эмуляторы (NES, Sega MD)" \
+            0 "Назад")
+        [ $? -ne 0 ] && return
+        case "$CHOICE" in
+            1) clear; myman; pause_msg ;;
+            2) menu_emulators ;;
+            0) return ;;
+        esac
+    done
+}
+
 about_box() {
     KVER=$(uname -r)
     dialog --title "О сборке" --msgbox \
@@ -590,7 +687,7 @@ case "$1" in
     system) system_menu ;;
     media) dialog --title "Мультимедиа" --msgbox "Раздел \"Мультимедиа\" в разработке." 7 44 ;;
     apps) dialog --title "Программы" --msgbox "Раздел \"Программы\" в разработке." 7 42 ;;
-    games) dialog --title "Игры" --msgbox "Раздел \"Игры\" в разработке." 7 38 ;;
+    games) menu_games ;;
     about) about_box ;;
 esac
 EOF

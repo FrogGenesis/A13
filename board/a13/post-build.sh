@@ -5,8 +5,6 @@ TARGET_DIR="$1"
 BOARD_DIR="$(dirname "$0")"
 IMAGES_DIR="${BINARIES_DIR:-$TARGET_DIR/../images}"
 HOST_BIN="$(cd "$TARGET_DIR/../host/bin" 2>/dev/null && pwd || true)"
-ROMS_NES="/mnt/roms/nes"
-ROMS_MD="/mnt/roms/md"
 
 [ -n "$HOST_BIN" ] && export PATH="$HOST_BIN:$PATH"
 
@@ -551,20 +549,20 @@ system_menu() {
     while true; do
         CHOICE=$(dialog --title "Система" --menu "Выберите раздел:" 14 52 5 \
             "1" "Сводка о системе и батарее" \
-		        "2" "Журнал ядра (dmesg) и модули (lsmod)" \
+		    "2" "Журнал ядра (dmesg) и модули (lsmod)" \
             "3" "Диспетчер задач (htop, выход: F10/q)" \
-			      "4" "USB и устройства ввода (lsusb, input)" \
-			      "5" "Флеш-память SD (lsblk, df)" \
+			"4" "USB и устройства ввода (lsusb, input)" \
+			"5" "Флеш-память SD (lsblk, df)" \
             "6" "Анализатор диска (ncdu, выход: q)" \
             "7" "Перезагрузить планшет..." \
             "0" "Выход" 3>&1 1>&2 2>&3)
         [ $? -ne 0 ] && exit 0
         case "$CHOICE" in
             1) system_info ;;
-			      2) dmesg_lsmod ;;
+			2) dmesg_lsmod ;;
             3) htop ;;
-			      4) usb_input ;;
-			      5) storage ;;
+			4) usb_input ;;
+			5) storage ;;
             6) ncdu / ;;
             7) reboot_confirm_menu ;;
             0) return ;;
@@ -615,57 +613,6 @@ diag_menu() {
     done
 }
 
-pause_msg() {
-    printf "\nНажмите Enter для возврата в меню..."
-    read -r _
-}
-
-run_rom_picker() {
-    TITLE="$1"
-    ROM_DIR="$2"
-    shift 2
-    CMD="$*"
-
-    ROM=$(dialog --stdout --title "$TITLE — выберите ROM" --fselect "$ROM_DIR/" 16 64)
-    [ -z "$ROM" ] && return
-
-    clear
-    $CMD "$ROM"
-    pause_msg
-}
-
-menu_emulators() {
-    while true; do
-        CHOICE=$(dialog --stdout --title "Эмуляторы" \
-            --menu "Выберите эмулятор:" 12 52 4 \
-            1 "NES / Dendy (FCEUX)" \
-            2 "Sega Mega Drive (PicoDrive)" \
-            0 "Назад")
-        [ $? -ne 0 ] && return
-        case "$CHOICE" in
-            1) run_rom_picker "FCEUX (NES)" "$ROMS_NES" fceux ;;
-            2) run_rom_picker "PicoDrive (MD)" "$ROMS_MD" picodrive ;;
-            0) return ;;
-        esac
-    done
-}
-
-menu_games() {
-    while true; do
-        CHOICE=$(dialog --stdout --title "Игры" \
-            --menu "Выберите пункт:" 12 52 4 \
-            1 "MyMan (Pac-Man в консоли)" \
-            2 "Эмуляторы (NES, Sega MD)" \
-            0 "Назад")
-        [ $? -ne 0 ] && return
-        case "$CHOICE" in
-            1) clear; myman; pause_msg ;;
-            2) menu_emulators ;;
-            0) return ;;
-        esac
-    done
-}
-
 about_box() {
     KVER=$(uname -r)
     dialog --title "О сборке" --msgbox \
@@ -687,7 +634,7 @@ case "$1" in
     system) system_menu ;;
     media) dialog --title "Мультимедиа" --msgbox "Раздел \"Мультимедиа\" в разработке." 7 44 ;;
     apps) dialog --title "Программы" --msgbox "Раздел \"Программы\" в разработке." 7 42 ;;
-    games) menu_games ;;
+    games) dialog --title "Игры" --msgbox "Раздел \"Игры\" в разработке." 7 38 ;;
     about) about_box ;;
 esac
 EOF

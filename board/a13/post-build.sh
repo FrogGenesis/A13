@@ -549,20 +549,20 @@ system_menu() {
     while true; do
         CHOICE=$(dialog --title "Система" --menu "Выберите раздел:" 14 52 5 \
             "1" "Сводка о системе и батарее" \
-		    "2" "Журнал ядра (dmesg) и модули (lsmod)" \
+		        "2" "Журнал ядра (dmesg) и модули (lsmod)" \
             "3" "Диспетчер задач (htop, выход: F10/q)" \
-			"4" "USB и устройства ввода (lsusb, input)" \
-			"5" "Флеш-память SD (lsblk, df)" \
+			      "4" "USB и устройства ввода (lsusb, input)" \
+			      "5" "Флеш-память SD (lsblk, df)" \
             "6" "Анализатор диска (ncdu, выход: q)" \
             "7" "Перезагрузить планшет..." \
             "0" "Выход" 3>&1 1>&2 2>&3)
         [ $? -ne 0 ] && exit 0
         case "$CHOICE" in
             1) system_info ;;
-			2) dmesg_lsmod ;;
+			      2) dmesg_lsmod ;;
             3) htop ;;
-			4) usb_input ;;
-			5) storage ;;
+			      4) usb_input ;;
+			      5) storage ;;
             6) ncdu / ;;
             7) reboot_confirm_menu ;;
             0) return ;;

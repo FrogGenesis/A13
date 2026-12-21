@@ -745,7 +745,7 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
     <Tray x="0" y="-1" height="28" autohide="off">
         <TrayButton label="Меню">root:1</TrayButton>
         <TrayButton label="Терминал">exec:sakura</TrayButton>
-        <TrayButton label="Клав.">exec:sh -c "killall xvkbd || xvkbd -geometry 800x180+0+272 -no-keypad &"</TrayButton>
+        <TrayButton label="Клавиатура">exec:sh -c "killall xvkbd || xvkbd -geometry 800x180+0+272 -no-keypad &"</TrayButton>
         <TaskList maxwidth="200"/>
         <Dock/>
         <Clock format="%H:%M"/>

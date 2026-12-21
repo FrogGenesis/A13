@@ -1,0 +1,1 @@
+source "$BR2_EXTERNAL_CUSTOM_A13_PATH/package/jwm/Config.in"

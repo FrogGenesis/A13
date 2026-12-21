@@ -798,4 +798,7 @@ xvkbd*specialFont: -misc-fixed-medium-r-normal--13-120-75-75-c-70-iso10646-1
 xvkbd*keypadFont: -misc-fixed-medium-r-normal--13-120-75-75-c-70-iso10646-1
 xvkbd.keypad: false
 xvkbd.modalKeytop: true
+xterm*background: #141414
+xterm*foreground: #e0e0e0
+xterm*saveLines: 2000
 EOF

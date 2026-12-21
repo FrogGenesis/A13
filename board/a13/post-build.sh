@@ -697,6 +697,9 @@ o       О системе
         /usr/bin/tablet-menu about
 EOF
 
+# Удаляем автозапуск Xorg при загрузке системы (Xorg запускается только из меню F2)
+rm -f "${TARGET_DIR}/etc/init.d/S40xorg"
+
 # Настройка видеовывода Xorg через DRM/modesetting
 mkdir -p "${TARGET_DIR}/etc/X11/xorg.conf.d"
 cat << 'EOF' > "${TARGET_DIR}/etc/X11/xorg.conf.d/10-modesetting.conf"
@@ -723,8 +726,8 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
 <?xml version="1.0"?>
 <JWM>
     <RootMenu onroot="123">
-        <Program label="Терминал">sakura</Program>
-        <Program label="Midnight Commander">sakura -e mc -c</Program>
+        <Program label="Терминал">xterm -fa "DejaVu Sans Mono" -fs 10</Program>
+        <Program label="Midnight Commander">xterm -fa "DejaVu Sans Mono" -fs 10 -e mc -c</Program>
         <Separator/>
         <Menu label="Мультимедиа">
             <Program label="В разработке">true</Program>
@@ -745,8 +748,8 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
 
     <Tray x="0" y="-1" height="28" autohide="off">
         <TrayButton label="Меню">root:1</TrayButton>
-        <TrayButton label="Терминал">exec:sakura</TrayButton>
-        <TrayButton label="Клавиатура">exec:sh -c "killall xvkbd || xvkbd -geometry 800x180+0+272 -no-keypad &"</TrayButton>
+        <TrayButton label="Терминал">exec:xterm -fa "DejaVu Sans Mono" -fs 10</TrayButton>
+        <TrayButton label="Клавиатура">exec:sh -c "killall xvkbd || xvkbd -geometry 800x180+0+272 -no-keypad &amp;"</TrayButton>
         <TaskList maxwidth="200"/>
         <Dock/>
         <Clock format="%H:%M"/>

@@ -545,6 +545,20 @@ reboot_confirm_menu() {
     fi
 }
 
+poweroff_confirm_menu() {
+    RES=$(dialog --title "Подтверждение выключения" \
+        --checklist "Отметьте пункт и нажмите ОК для выключения:" 10 54 1 \
+        "poweroff" "Выключить планшет" off 3>&1 1>&2 2>&3)
+    [ $? -ne 0 ] && return
+    if echo "$RES" | grep -q "poweroff"; then
+        clear
+        sync
+        poweroff
+    else
+        dialog --title "Выключение" --msgbox "Отменено (галочка не установлена)." 7 44
+    fi
+}
+
 system_menu() {
     while true; do
         CHOICE=$(dialog --title "Система" --menu "Выберите раздел:" 17 52 9 \

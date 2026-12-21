@@ -651,6 +651,7 @@ F10     - Перезапустить оболочку" 15 54
 }
 
 case "$1" in
+    desktop) desktop_start ;;
     wifi) wifi_menu ;;
     settings) settings_menu ;;
     diag) diag_menu ;;

@@ -547,7 +547,7 @@ reboot_confirm_menu() {
 
 system_menu() {
     while true; do
-        CHOICE=$(dialog --title "Система" --menu "Выберите раздел:" 14 52 5 \
+        CHOICE=$(dialog --title "Система" --menu "Выберите раздел:" 17 52 9 \
             "1" "Сводка о системе и батарее" \
             "2" "Журнал ядра (dmesg) и модули (lsmod)" \
             "3" "Диспетчер задач (htop, выход: F10/q)" \
@@ -555,6 +555,7 @@ system_menu() {
             "5" "Флеш-память SD (lsblk, df)" \
             "6" "Анализатор диска (ncdu, выход: q)" \
             "7" "Перезагрузить планшет..." \
+            "8" "Выключить планшет..." \
             "0" "Выход" 3>&1 1>&2 2>&3)
         [ $? -ne 0 ] && exit 0
         case "$CHOICE" in
@@ -565,6 +566,7 @@ system_menu() {
             5) storage ;;
             6) ncdu / ;;
             7) reboot_confirm_menu ;;
+            8) poweroff_confirm_menu ;;
             0) return ;;
         esac
     done

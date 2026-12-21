@@ -1,6 +1,6 @@
 JWM_VERSION = 2.4.6
 JWM_SOURCE = jwm-$(JWM_VERSION).tar.xz
-JWM_SITE = https://github.com
+JWM_SITE = https://github.com/joewing/jwm/releases/download/v$(JWM_VERSION)
 JWM_LICENSE = MIT
 JWM_LICENSE_FILES = LICENSE
 JWM_DEPENDENCIES = \

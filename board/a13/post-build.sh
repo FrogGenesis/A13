@@ -713,6 +713,8 @@ cat << 'EOF' > "${TARGET_DIR}/root/.xinitrc"
 export LANG=ru_RU.UTF-8
 export LC_ALL=ru_RU.UTF-8
 [ -f /etc/TZ ] && export TZ=$(cat /etc/TZ)
+setxkbmap -layout "us,ru" -option "grp:alt_shift_toggle"
+xrdb -merge /root/.Xdefaults 2>/dev/null || true
 exec jwm
 EOF
 chmod +x "${TARGET_DIR}/root/.xinitrc"

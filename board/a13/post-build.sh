@@ -703,7 +703,6 @@ cat << 'EOF' > "${TARGET_DIR}/etc/X11/xorg.conf.d/10-modesetting.conf"
 Section "Device"
     Identifier  "Allwinner DRM"
     Driver      "modesetting"
-    Option      "AccelMethod" "none"
 EndSection
 EOF
 

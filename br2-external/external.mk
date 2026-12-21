@@ -1,0 +1,1 @@
+include $(sort $(wildcard $(BR2_EXTERNAL_CUSTOM_A13_PATH)/package/*/*.mk))

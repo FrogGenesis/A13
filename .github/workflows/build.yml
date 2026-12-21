@@ -33,6 +33,9 @@ jobs:
 
           sed -i "s|^BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES=.*|BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES=\"$GITHUB_WORKSPACE/board/a13/linux.fragment\"|" .config
           make olddefconfig
+          echo "================ CHECK JWM & X11 PACKAGES ================"
+          grep -E "^BR2_PACKAGE_(JWM|XTERM|XVKBD)=y" .config
+          echo "=========================================================="
           make linux-dirclean
           make linux-configure
 

@@ -669,6 +669,9 @@ mkdir -p "${TARGET_DIR}/root/.config/mc"
 cat << 'EOF' > "${TARGET_DIR}/root/.config/mc/menu"
 shell_patterns=0
 
+x       Рабочий стол (JWM)
+        /usr/bin/tablet-menu desktop
+
 w       Wi-Fi
         /usr/bin/tablet-menu wifi
 

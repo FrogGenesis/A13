@@ -696,3 +696,90 @@ g       Игры
 o       О системе
         /usr/bin/tablet-menu about
 EOF
+
+# Настройка видеовывода Xorg через DRM/modesetting
+mkdir -p "${TARGET_DIR}/etc/X11/xorg.conf.d"
+cat << 'EOF' > "${TARGET_DIR}/etc/X11/xorg.conf.d/10-modesetting.conf"
+Section "Device"
+    Identifier  "Allwinner DRM"
+    Driver      "modesetting"
+    Option      "AccelMethod" "none"
+EndSection
+EOF
+
+# Автозапуск JWM при вызове startx
+cat << 'EOF' > "${TARGET_DIR}/root/.xinitrc"
+#!/bin/sh
+export LANG=ru_RU.UTF-8
+export LC_ALL=ru_RU.UTF-8
+[ -f /etc/TZ ] && export TZ=$(cat /etc/TZ)
+exec jwm
+EOF
+chmod +x "${TARGET_DIR}/root/.xinitrc"
+
+# Базовая конфигурация панели и меню "Пуск" для JWM
+cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
+<?xml version="1.0"?>
+<JWM>
+    <RootMenu onroot="123">
+        <Program label="Терминал">sakura</Program>
+        <Program label="Midnight Commander">sakura -e mc -c</Program>
+        <Separator/>
+        <Menu label="Мультимедиа">
+            <Program label="В разработке">true</Program>
+        </Menu>
+        <Menu label="Офис">
+            <Program label="В разработке">true</Program>
+        </Menu>
+        <Menu label="Программы">
+            <Program label="В разработке">true</Program>
+        </Menu>
+        <Menu label="Игры">
+            <Program label="В разработке">true</Program>
+        </Menu>
+        <Separator/>
+        <Restart label="Перезапустить JWM"/>
+        <Exit label="Выход в консоль (MC)" confirm="false"/>
+    </RootMenu>
+
+    <Tray x="0" y="-1" height="28" autohide="off">
+        <TrayButton label="Меню">root:1</TrayButton>
+        <TrayButton label="Терминал">exec:sakura</TrayButton>
+        <TaskList maxwidth="200"/>
+        <Dock/>
+        <Clock format="%H:%M"/>
+    </Tray>
+
+    <Desktops width="2" height="1">
+        <Background type="solid">#1e2430</Background>
+    </Desktops>
+
+    <WindowStyle>
+        <Font>DejaVu Sans-10:bold</Font>
+        <Width>4</Width>
+        <Height>24</Height>
+        <Active>
+            <Foreground>#ffffff</Foreground>
+            <Background>#2b5b84</Background>
+        </Active>
+        <Foreground>#cccccc</Foreground>
+        <Background>#2e3440</Background>
+    </WindowStyle>
+
+    <TrayStyle>
+        <Font>DejaVu Sans-10</Font>
+        <Background>#2e3440</Background>
+        <Foreground>#eceff4</Foreground>
+    </TrayStyle>
+
+    <MenuStyle>
+        <Font>DejaVu Sans-10</Font>
+        <Background>#2e3440</Background>
+        <Foreground>#eceff4</Foreground>
+        <Active>
+            <Foreground>#ffffff</Foreground>
+            <Background>#2b5b84</Background>
+        </Active>
+    </MenuStyle>
+</JWM>
+EOF

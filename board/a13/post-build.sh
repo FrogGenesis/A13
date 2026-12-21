@@ -629,6 +629,13 @@ diag_menu() {
     done
 }
 
+desktop_start() {
+    /etc/init.d/S20gpm stop >/dev/null 2>&1 || true
+    startx
+    setfont -C /dev/tty1 UniCyr_8x16 2>/dev/null || true
+    /etc/init.d/S20gpm start >/dev/null 2>&1 || true
+}
+
 about_box() {
     KVER=$(uname -r)
     dialog --title "О сборке" --msgbox \

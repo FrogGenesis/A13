@@ -754,6 +754,7 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
         <TrayButton label="Терминал">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</TrayButton>
         <TrayButton label="Клавиатура">exec:sh -c "killall xvkbd || xvkbd -geometry 800x180+0+272 -no-keypad &amp;"</TrayButton>
         <TaskList maxwidth="200"/>
+        <Pager/>
         <Dock/>
         <Clock format="%H:%M"/>
     </Tray>

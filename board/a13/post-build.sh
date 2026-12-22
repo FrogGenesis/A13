@@ -752,7 +752,7 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
     <Tray x="0" y="-1" height="28" autohide="off">
         <TrayButton label="Меню">root:1</TrayButton>
         <TrayButton label="Терминал">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</TrayButton>
-        <TrayButton label="Клавиатура">exec:sh -c "killall xvkbd || xvkbd -geometry 800x180+0+272 -no-keypad &amp;"</TrayButton>
+        <TrayButton label="Клавиатура">exec:sh -c "killall xvkbd || xvkbd -geometry 800x200+0+252 -no-keypad -no-functionkey &amp;"</TrayButton>
         <TaskList maxwidth="200"/>
         <Pager/>
         <Dock/>

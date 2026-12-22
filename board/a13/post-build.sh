@@ -727,7 +727,7 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
 <JWM>
     <RootMenu onroot="123">
         <Program label="Терминал">xterm -fa "DejaVu Sans Mono" -fs 10</Program>
-        <Program label="Midnight Commander">xterm -fa "DejaVu Sans Mono" -fs 10 -e mc -c</Program>
+        <Program label="Midnight Commander">xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10 -e sh -c "export TERM=xterm-256color; exec mc -c"</Program>
         <Separator/>
         <Menu label="Мультимедиа">
             <Program label="В разработке">true</Program>

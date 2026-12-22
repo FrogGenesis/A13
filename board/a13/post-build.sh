@@ -723,7 +723,7 @@ chmod +x "${TARGET_DIR}/root/.xinitrc"
 
 # Базовая конфигурация панели и меню "Пуск" для JWM
 cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <JWM>
     <RootMenu onroot="123">
         <Program label="Терминал">xterm -fa "DejaVu Sans Mono" -fs 10</Program>

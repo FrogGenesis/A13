@@ -79,7 +79,10 @@ cat << 'EOF' > "${TARGET_DIR}/etc/init.d/S20gpm"
 #!/bin/sh
 case "$1" in
   start)
-    /usr/sbin/gpm -m /dev/input/mice -t imps2 &
+    (
+      sleep 2
+      /usr/sbin/gpm -m /dev/input/mice -t imps2
+    ) &
     ;;
   stop)
     killall gpm 2>/dev/null || true

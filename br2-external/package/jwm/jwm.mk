@@ -17,6 +17,5 @@ JWM_DEPENDENCIES = \
 JWM_CONF_OPTS = \
 	--disable-rsvg \
 	--disable-cairo \
-	--disable-nls
 
 $(eval $(autotools-package))

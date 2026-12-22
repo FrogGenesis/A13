@@ -726,7 +726,7 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
 <?xml version="1.0" encoding="UTF-8"?>
 <JWM>
     <RootMenu onroot="123">
-        <Program label="Терминал">xterm -fa "DejaVu Sans Mono" -fs 10</Program>
+        <Program label="Терминал">xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</Program>
         <Program label="Midnight Commander">xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10 -e sh -c "export TERM=xterm-256color; exec mc -c"</Program>
         <Separator/>
         <Menu label="Мультимедиа">
@@ -748,7 +748,7 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
 
     <Tray x="0" y="-1" height="28" autohide="off">
         <TrayButton label="Меню">root:1</TrayButton>
-        <TrayButton label="Терминал">exec:xterm -fa "DejaVu Sans Mono" -fs 10</TrayButton>
+        <TrayButton label="Терминал">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</TrayButton>
         <TrayButton label="Клавиатура">exec:sh -c "killall xvkbd || xvkbd -geometry 800x180+0+272 -no-keypad &amp;"</TrayButton>
         <TaskList maxwidth="200"/>
         <Dock/>
@@ -789,7 +789,7 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
 </JWM>
 EOF
 
-# Настройка кириллической раскладки и шрифтов для экранной клавиатуры xvkbd
+# Настройка кириллической раскладки и шрифтов для xvkbd и xterm
 cat << 'EOF' > "${TARGET_DIR}/root/.Xdefaults"
 xvkbd*Font: -misc-fixed-medium-r-normal--14-130-75-75-c-70-iso10646-1
 xvkbd*generalFont: -misc-fixed-medium-r-normal--13-120-75-75-c-70-iso10646-1
@@ -798,6 +798,12 @@ xvkbd*specialFont: -misc-fixed-medium-r-normal--13-120-75-75-c-70-iso10646-1
 xvkbd*keypadFont: -misc-fixed-medium-r-normal--13-120-75-75-c-70-iso10646-1
 xvkbd.keypad: false
 xvkbd.modalKeytop: true
+xvkbd.xtest: false
+xterm*utf8: 1
+xterm*locale: true
+xterm*termName: xterm-256color
+xterm*faceName: DejaVu Sans Mono
+xterm*faceSize: 10
 xterm*background: #141414
 xterm*foreground: #e0e0e0
 xterm*saveLines: 2000

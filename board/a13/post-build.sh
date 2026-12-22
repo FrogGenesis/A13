@@ -795,10 +795,11 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
     <Key mask="A" key="F1">root:1</Key>
     <Key mask="A" key="F10">maximize</Key>
     <Key mask="A" key="F6">minimize</Key>
+    <Key mask="A" key="1">desktop#1</Key>
+    <Key mask="A" key="2">desktop#2</Key>
     <Key mask="CA" key="t">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</Key>
     <Key mask="CA" key="m">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10 -e sh -c "export TERM=xterm-256color; exec mc -c"</Key>
     <Key mask="CA" key="k">exec:sh -c "killall xvkbd || xvkbd -geometry 800x180+0+272 -no-keypad &amp;"</Key>
-
 </JWM>
 EOF
 

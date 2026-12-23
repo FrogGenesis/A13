@@ -808,16 +808,17 @@ EOF
 
 # Настройка кириллической раскладки и шрифтов для xvkbd и xterm
 cat << 'EOF' > "${TARGET_DIR}/root/.Xdefaults"
-xvkbd*Font: -misc-fixed-medium-r-normal--14-130-75-75-c-70-iso10646-1
-xvkbd*generalFont: -misc-fixed-medium-r-normal--13-120-75-75-c-70-iso10646-1
-xvkbd*letterFont: -misc-fixed-bold-r-normal--14-130-75-75-c-70-iso10646-1
-xvkbd*specialFont: -misc-fixed-medium-r-normal--13-120-75-75-c-70-iso10646-1
-xvkbd*keypadFont: -misc-fixed-medium-r-normal--13-120-75-75-c-70-iso10646-1
-xvkbd.keypad: false
-xvkbd.functionkey: false
-xvkbd.compact: true
-xvkbd.modalKeytop: true
-xvkbd.xtest: false
+XVkbd*Font: -misc-fixed-medium-r-normal--13-120-75-75-c-60-iso10646-1
+XVkbd*generalFont: -misc-fixed-medium-r-normal--13-120-75-75-c-60-iso10646-1
+XVkbd*letterFont: -misc-fixed-bold-r-normal--13-120-75-75-c-60-iso10646-1
+XVkbd*specialFont: -misc-fixed-medium-r-normal--13-120-75-75-c-60-iso10646-1
+XVkbd*Command.internalWidth: 2
+XVkbd*Command.internalHeight: 2
+XVkbd.keypad: false
+XVkbd.functionkey: false
+XVkbd.compact: true
+XVkbd.modalKeytop: true
+XVkbd.xtest: false
 XTerm*utf8: 1
 XTerm*locale: true
 XTerm*termName: xterm-256color

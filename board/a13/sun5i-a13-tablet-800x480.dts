@@ -88,6 +88,13 @@
 		interrupts = <0>;
 		interrupt-controller;
 		#interrupt-cells = <1>;
+		system-power-controller;
+
+		pek {
+			compatible = "x-powers,axp209-pek";
+			power-off-time-sec = <6>;
+			startup-time-ms = <128>;
+		};
 
 		axp_gpio: gpio {
 			compatible = "x-powers,axp209-gpio";

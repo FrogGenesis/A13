@@ -816,12 +816,12 @@ xvkbd.functionkey: false
 xvkbd.compact: true
 xvkbd.modalKeytop: true
 xvkbd.xtest: false
-xterm*utf8: 1
-xterm*locale: true
-xterm*termName: xterm-256color
-xterm*faceName: DejaVu Sans Mono
-xterm*faceSize: 10
-xterm*background: #141414
-xterm*foreground: #e0e0e0
-xterm*saveLines: 2000
+XTerm*utf8: 1
+XTerm*locale: true
+XTerm*termName: xterm-256color
+XTerm*faceName: DejaVu Sans Mono
+XTerm*faceSize: 10
+XTerm*background: #141414
+XTerm*foreground: #e0e0e0
+XTerm*saveLines: 2000
 EOF

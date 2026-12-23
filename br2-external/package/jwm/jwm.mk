@@ -16,6 +16,7 @@ JWM_DEPENDENCIES = \
 
 JWM_CONF_OPTS = \
 	--disable-rsvg \
-	--disable-cairo
+	--disable-cairo \
+	--enable-iconv
 
 $(eval $(autotools-package))

@@ -799,7 +799,7 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
     <Key mask="A" key="1">desktop#1</Key>
     <Key mask="A" key="2">desktop#2</Key>
     <Key mask="CA" key="t">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</Key>
-    <Key mask="CA" key="m">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10 -e sh -c "export TERM=xterm-256color; exec mc -c"</Key>
+    <Key mask="CA" key="m">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10 -e env TERM=xterm-256color mc -x -c</Key>
     <Key mask="CA" key="k">exec:sh -c "killall xvkbd || xvkbd -geometry 800x200+0+252 -no-keypad -no-functionkey &amp;"</Key>
 </JWM>
 EOF

@@ -14,9 +14,16 @@ JWM_DEPENDENCIES = \
 	jpeg \
 	host-pkgconf
 
+JWM_CONF_ENV = \
+	am_cv_func_iconv=yes \
+	am_cv_func_iconv_works=yes \
+	am_cv_lib_iconv=no
+
 JWM_CONF_OPTS = \
 	--disable-rsvg \
 	--disable-cairo \
-	--enable-iconv
+	--enable-xft \
+	--enable-iconv \
+	--enable-nls
 
 $(eval $(autotools-package))

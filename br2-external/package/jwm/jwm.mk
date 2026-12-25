@@ -15,6 +15,7 @@ JWM_DEPENDENCIES = \
 	host-pkgconf
 
 JWM_CONF_ENV = \
+	CFLAGS="$(TARGET_CFLAGS) -DHAVE_ICONV=1" \
 	am_cv_func_iconv=yes \
 	am_cv_func_iconv_works=yes \
 	am_cv_lib_iconv=no

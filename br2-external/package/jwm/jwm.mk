@@ -14,17 +14,16 @@ JWM_DEPENDENCIES = \
 	jpeg \
 	host-pkgconf
 
-JWM_CONF_ENV = \
-	CFLAGS="$(TARGET_CFLAGS) -DHAVE_ICONV=1" \
-	am_cv_func_iconv=yes \
-	am_cv_func_iconv_works=yes \
-	am_cv_lib_iconv=no
-
 JWM_CONF_OPTS = \
 	--disable-rsvg \
 	--disable-cairo \
 	--enable-xft \
 	--enable-iconv \
 	--enable-nls
+
+define JWM_FORCE_ICONV
+	echo "#define HAVE_ICONV 1" >> $(@D)/config.h
+endef
+JWM_POST_CONFIGURE_HOOKS += JWM_FORCE_ICONV
 
 $(eval $(autotools-package))

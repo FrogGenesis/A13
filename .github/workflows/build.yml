@@ -25,6 +25,14 @@ jobs:
           key: br-dl-a13-v2
           restore-keys: br-dl-
 
+      - name: Cache Buildroot ccache
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.buildroot-ccache
+          key: br-ccache-a13-v1
+          restore-keys: |
+            br-ccache-a13-
+
       - name: Prepare and Build
         run: |
           chmod +x "$GITHUB_WORKSPACE/board/a13/post-build.sh"

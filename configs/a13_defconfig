@@ -117,3 +117,7 @@ BR2_PACKAGE_MTD_UTILS=y
 BR2_PACKAGE_MTD_MTDINFO=y
 BR2_PACKAGE_MTD_NANDDUMP=y
 BR2_PACKAGE_MTD_UBIUTILS=y
+
+# Кэширование компиляции для быстрых повторных сборок
+BR2_CCACHE=y
+BR2_CCACHE_DIR="/home/runner/.buildroot-ccache"

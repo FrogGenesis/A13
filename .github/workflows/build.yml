@@ -39,7 +39,7 @@ jobs:
           echo "=============================================="
 
           set +e
-          make -j$(nproc) toolchain jwm > build.log 2>&1
+          make -j$(nproc) toolchain glibc jwm target-finalize > build.log 2>&1
           rc=$?
           set -e
 

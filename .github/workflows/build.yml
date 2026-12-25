@@ -27,17 +27,11 @@ jobs:
 
       - name: Prepare and Build JWM + Locales
         run: |
-          chmod +x "$GITHUB_WORKSPACE/board/a13/post-build.sh"
           cd buildroot
           make BR2_EXTERNAL="$GITHUB_WORKSPACE/br2-external" BR2_DEFCONFIG="$GITHUB_WORKSPACE/configs/a13_defconfig" defconfig
 
-          # Отключаем ядро и U-Boot для быстрой сборки только пакетов
-          sed -i '/^BR2_LINUX_KERNEL/d' .config
-          sed -i '/^BR2_TARGET_UBOOT/d' .config
-          make olddefconfig
-
           set +e
-          make -j$(nproc) toolchain glibc jwm > build.log 2>&1
+          make -j$(nproc) toolchain glibc jwm host-localedef > build.log 2>&1
           rc=$?
           set -e
 
@@ -48,13 +42,17 @@ jobs:
             exit "$rc"
           fi
 
-          # Генерируем locale-archive вручную с помощью host-localedef из Buildroot
+          # Находим собранный host-localedef и генерируем locale-archive
+          LOCALEDEF=$(find output/host -name localedef -type f | head -n 1)
           mkdir -p output/target/usr/lib/locale
-          ./output/host/bin/localedef --prefix=output/target --little-endian -i ru_RU -f UTF-8 ru_RU.UTF-8
-          ./output/host/bin/localedef --prefix=output/target --little-endian -i en_US -f UTF-8 en_US.UTF-8
+          I18NPATH=output/host/arm-buildroot-linux-gnueabihf/sysroot/usr/share/i18n \
+            "$LOCALEDEF" --prefix=output/target --little-endian -i ru_RU -f UTF-8 ru_RU.UTF-8
+          I18NPATH=output/host/arm-buildroot-linux-gnueabihf/sysroot/usr/share/i18n \
+            "$LOCALEDEF" --prefix=output/target --little-endian -i en_US -f UTF-8 en_US.UTF-8
 
           echo "================ VERIFY OUTPUT FILES ================"
-          ls -lh output/target/usr/bin/jwm output/target/usr/lib/locale/locale-archive output/target/usr/bin/locale || true
+          ls -lh output/target/usr/bin/jwm output/target/usr/lib/locale/locale-archive output/target/usr/bin/locale
+          strings output/target/usr/bin/jwm | grep -E "compiled options|iconv" | head -n 10 || true
           echo "====================================================="
 
       - name: Upload JWM and Locale files

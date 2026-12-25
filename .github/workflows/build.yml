@@ -16,7 +16,7 @@ jobs:
 
       - name: Clone Buildroot
         run: |
-          git clone --depth 1 --branch 2024.02.8 https://github.com
+          git clone --depth 1 --branch 2024.02.8 https://github.com/buildroot/buildroot.git
 
       - name: Cache Buildroot downloads
         uses: actions/cache@v4

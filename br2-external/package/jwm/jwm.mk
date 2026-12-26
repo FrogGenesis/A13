@@ -22,7 +22,8 @@ JWM_CONF_OPTS = \
 	--enable-nls
 
 define JWM_FORCE_ICONV
-	echo "#define HAVE_ICONV 1" >> $(@D)/config.h
+	sed -i 's|.*HAVE_ICONV.*|#define HAVE_ICONV 1|' $(@D)/src/config.h
+	grep -q "HAVE_ICONV" $(@D)/src/config.h || echo "#define HAVE_ICONV 1" >> $(@D)/src/config.h
 endef
 JWM_POST_CONFIGURE_HOOKS += JWM_FORCE_ICONV
 

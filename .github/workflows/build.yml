@@ -67,7 +67,7 @@ jobs:
 
           if [ "$rc" -ne 0 ]; then
             echo "================ REAL ERROR ================"
-            grep -n -B 20 -A 5 -E "(make(\[[0-9]+\])?: \*\*\*|fatal error:|configure: error:|no include path in which to search)" build.log | tail -n 60 || tail -n 60 build.log
+            tail -n 50 build.log
             echo "============================================"
             exit "$rc"
           fi

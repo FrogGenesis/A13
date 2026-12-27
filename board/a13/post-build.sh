@@ -714,6 +714,13 @@ Section "Device"
 EndSection
 EOF
 
+# Восстанавливаем полные локали X11 (включая en_US.UTF-8 и locale.dir) из STAGING_DIR
+if [ -d "${STAGING_DIR}/usr/share/X11/locale" ]; then
+    rm -rf "${TARGET_DIR}/usr/share/X11/locale"
+    mkdir -p "${TARGET_DIR}/usr/share/X11"
+    cp -a "${STAGING_DIR}/usr/share/X11/locale" "${TARGET_DIR}/usr/share/X11/"
+fi
+
 # Автозапуск JWM при вызове startx
 cat << 'EOF' > "${TARGET_DIR}/root/.xinitrc"
 #!/bin/sh
@@ -783,6 +790,10 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
         <Foreground>#eceff4</Foreground>
     </TrayStyle>
 
+    <TaskListStyle>
+        <Font>DejaVu Sans-10</Font>
+    </TaskListStyle>
+
     <MenuStyle>
         <Font>DejaVu Sans-10</Font>
         <Background>#2e3440</Background>
@@ -798,8 +809,8 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
     <Key mask="A" key="F1">root:1</Key>
     <Key mask="A" key="F10">maximize</Key>
     <Key mask="A" key="F6">minimize</Key>
-    <Key mask="A" key="1">desktop#1</Key>
-    <Key mask="A" key="2">desktop#2</Key>
+    <Key mask="A" key="1">ldesktop</Key>
+    <Key mask="A" key="2">rdesktop</Key>
     <Key mask="CA" key="t">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</Key>
     <Key mask="CA" key="Cyrillic_ie">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</Key>
     <Key mask="CA" key="m">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10 -e env TERM=xterm-256color mc -x -c</Key>

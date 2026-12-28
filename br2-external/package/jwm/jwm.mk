@@ -4,6 +4,7 @@ JWM_SITE = https://github.com/joewing/jwm/releases/download/v$(JWM_VERSION)
 JWM_LICENSE = MIT
 JWM_LICENSE_FILES = LICENSE
 JWM_DEPENDENCIES = \
+	pango \
 	xlib_libX11 \
 	xlib_libXext \
 	xlib_libXmu \
@@ -17,6 +18,7 @@ JWM_DEPENDENCIES = \
 JWM_CONF_OPTS = \
 	--disable-rsvg \
 	--disable-cairo \
+	--enable-pango \
 	--enable-xft \
 	--enable-nls
 

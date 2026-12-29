@@ -732,7 +732,6 @@ xrdb -merge /root/.Xdefaults 2>/dev/null || true
 exec jwm
 EOF
 chmod +x "${TARGET_DIR}/root/.xinitrc"
-
 # Базовая конфигурация панели и меню "Пуск" для JWM
 cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
 <?xml version="1.0" encoding="UTF-8"?>
@@ -818,4 +817,28 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
     <Key mask="CA" key="k">exec:sh -c "killall xvkbd || xvkbd -geometry 800x200+0+252 -no-keypad -no-functionkey &amp;"</Key>
     <Key mask="CA" key="Cyrillic_el">exec:sh -c "killall xvkbd || xvkbd -geometry 800x200+0+252 -no-keypad -no-functionkey &amp;"</Key>
 </JWM>
+EOF
+
+# Настройка кириллической раскладки и шрифтов для xvkbd и urxvt
+cat << 'EOF' > "${TARGET_DIR}/root/.Xdefaults"
+XVkbd*Font: -misc-fixed-medium-r-normal--13-120-75-75-c-60-iso10646-1
+XVkbd*generalFont: -misc-fixed-medium-r-normal--13-120-75-75-c-60-iso10646-1
+XVkbd*letterFont: -misc-fixed-bold-r-normal--13-120-75-75-c-60-iso10646-1
+XVkbd*specialFont: -misc-fixed-medium-r-normal--13-120-75-75-c-60-iso10646-1
+XVkbd*Command.internalWidth: 2
+XVkbd*Command.internalHeight: 2
+XVkbd.keypad: false
+XVkbd.functionkey: false
+XVkbd.compact: true
+XVkbd.modalKeytop: true
+XVkbd.xtest: false
+URxvt.termName: xterm-256color
+URxvt.font: xft:DejaVu Sans Mono:size=10
+URxvt.boldFont: xft:DejaVu Sans Mono:bold:size=10
+URxvt.background: #141414
+URxvt.foreground: #e0e0e0
+URxvt.saveLines: 2000
+URxvt.scrollBar: false
+URxvt.insecure: true
+URxvt.backspacekey: \177
 EOF

@@ -43,7 +43,7 @@ jobs:
           make olddefconfig
 
           echo "================ CHECK JWM & X11 PACKAGES ================"
-          grep -E "^BR2_PACKAGE_(JWM|XTERM|XVKBD)=y" .config
+          grep -E "^BR2_PACKAGE_(JWM|PANGO|RXVT_UNICODE|XVKBD)=y" .config
           echo "=========================================================="
 
           make linux-dirclean

@@ -841,4 +841,5 @@ XTerm*faceSize: 10
 XTerm*background: #141414
 XTerm*foreground: #e0e0e0
 XTerm*saveLines: 2000
+XTerm*allowSendEvents: true
 EOF

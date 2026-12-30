@@ -738,8 +738,8 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
 <?xml version="1.0" encoding="UTF-8"?>
 <JWM>
     <RootMenu onroot="123">
-        <Program label="Терминал">xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</Program>
-        <Program label="Midnight Commander">xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10 -e env TERM=xterm-256color mc -c</Program>
+        <Program label="Терминал">lxterminal</Program>
+        <Program label="Midnight Commander">lxterminal -e mc -c</Program>
         <Separator/>
         <Menu label="Мультимедиа">
             <Program label="В разработке">true</Program>
@@ -760,7 +760,7 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
 
     <Tray x="0" y="-1" height="28" autohide="off">
         <TrayButton label="Меню">root:1</TrayButton>
-        <TrayButton label="Терминал">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</TrayButton>
+        <TrayButton label="Терминал">exec:lxterminal</TrayButton>
         <TrayButton label="Клавиатура">exec:sh -c "killall xvkbd || xvkbd -geometry 800x200+0+252 -no-keypad -no-functionkey &amp;"</TrayButton>
         <TaskList maxwidth="200"/>
         <Pager/>

@@ -738,8 +738,8 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
 <?xml version="1.0" encoding="UTF-8"?>
 <JWM>
     <RootMenu onroot="123">
-        <Program label="Терминал">lxterminal</Program>
-        <Program label="Midnight Commander">lxterminal -e mc -c</Program>
+        <Program label="Терминал">xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</Program>
+        <Program label="Midnight Commander">xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10 -e env TERM=xterm-256color mc -c</Program>
         <Separator/>
         <Menu label="Мультимедиа">
             <Program label="В разработке">true</Program>
@@ -760,7 +760,7 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
 
     <Tray x="0" y="-1" height="28" autohide="off">
         <TrayButton label="Меню">root:1</TrayButton>
-        <TrayButton label="Терминал">exec:lxterminal</TrayButton>
+        <TrayButton label="Терминал">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</TrayButton>
         <TrayButton label="Клавиатура">exec:sh -c "killall xvkbd || xvkbd -geometry 800x200+0+252 -no-keypad -no-functionkey &amp;"</TrayButton>
         <TaskList maxwidth="200"/>
         <Pager/>
@@ -811,10 +811,10 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
     <Key mask="A" key="F6">minimize</Key>
     <Key mask="A" key="1">ldesktop</Key>
     <Key mask="A" key="2">rdesktop</Key>
-    <Key mask="CA" key="t">exec:lxterminal</Key>
-    <Key mask="CA" key="Cyrillic_ie">exec:lxterminal</Key>
-    <Key mask="CA" key="m">exec:lxterminal -e mc -c</Key>
-    <Key mask="CA" key="Cyrillic_softsign">exec:lxterminal -e mc -c</Key>
+    <Key mask="CA" key="t">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</Key>
+    <Key mask="CA" key="Cyrillic_ie">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</Key>
+    <Key mask="CA" key="m">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10 -e env TERM=xterm-256color mc -c</Key>
+    <Key mask="CA" key="Cyrillic_softsign">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10 -e env TERM=xterm-256color mc -c</Key>
     <Key mask="CA" key="k">exec:sh -c "killall xvkbd || xvkbd -geometry 800x200+0+252 -no-keypad -no-functionkey &amp;"</Key>
     <Key mask="CA" key="Cyrillic_el">exec:sh -c "killall xvkbd || xvkbd -geometry 800x200+0+252 -no-keypad -no-functionkey &amp;"</Key>
 </JWM>
@@ -833,26 +833,13 @@ XVkbd.functionkey: false
 XVkbd.compact: true
 XVkbd.modalKeytop: true
 XVkbd.xtest: false
-EOF
-
-mkdir -p "${TARGET_DIR}/root/.config/lxterminal"
-cat << 'EOF' > "${TARGET_DIR}/root/.config/lxterminal/lxterminal.conf"
-[general]
-fontname=DejaVu Sans Mono 10
-selchars=-A-Za-z0-9,./?%&#:_
-scrollback=2000
-bgcolor=#141414
-fgcolor=#e0e0e0
-disallowbold=false
-cursorblinks=false
-cursorunderline=false
-audiblebell=false
-tabpos=top
-geometry_columns=80
-geometry_rows=22
-hidescrollbar=false
-hidemenubar=false
-hideclosebutton=false
-disablef10=true
-disablealt=false
+XTerm*utf8: 1
+XTerm*locale: true
+XTerm*termName: xterm-256color
+XTerm*faceName: DejaVu Sans Mono
+XTerm*faceSize: 10
+XTerm*background: #141414
+XTerm*foreground: #e0e0e0
+XTerm*saveLines: 2000
+XTerm*allowSendEvents: true
 EOF

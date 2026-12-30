@@ -41,10 +41,10 @@ jobs:
 
           sed -i "s|^BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES=.*|BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES=\"$GITHUB_WORKSPACE/board/a13/linux.fragment\"|" .config
           make olddefconfig
-          
+          echo "XTERM_CONF_OPTS += --enable-mouse --enable-dec-locator" >> local.mk
+
           echo "================ CHECK JWM & X11 PACKAGES ================"
-          grep -E "^BR2_PACKAGE_(JWM|PANGO|LIBGTK2|LXTERMINAL|XVKBD)=y" .config
-          grep -q "^BR2_PACKAGE_LXTERMINAL=y" .config || { echo "ERROR: LXTERMINAL not enabled!"; exit 1; }
+          grep -E "^BR2_PACKAGE_(JWM|XTERM|XVKBD)=y" .config
           echo "=========================================================="
 
           make linux-dirclean

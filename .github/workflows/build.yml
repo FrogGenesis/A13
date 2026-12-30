@@ -38,13 +38,12 @@ jobs:
           chmod +x "$GITHUB_WORKSPACE/board/a13/post-build.sh"
           cd buildroot
           make BR2_EXTERNAL="$GITHUB_WORKSPACE/br2-external" BR2_DEFCONFIG="$GITHUB_WORKSPACE/configs/a13_defconfig" defconfig
-
           sed -i "s|^BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES=.*|BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES=\"$GITHUB_WORKSPACE/board/a13/linux.fragment\"|" .config
           make olddefconfig
-          echo "XTERM_CONF_OPTS += --enable-mouse --enable-dec-locator" >> local.mk
 
           echo "================ CHECK JWM & X11 PACKAGES ================"
-          grep -E "^BR2_PACKAGE_(JWM|XTERM|XVKBD)=y" .config
+          grep -E "^BR2_PACKAGE_(JWM|PANGO|RXVT_UNICODE|XVKBD)=y" .config
+          grep -q "^BR2_PACKAGE_RXVT_UNICODE=y" .config || { echo "ERROR: RXVT_UNICODE not enabled!"; grep -n -C 5 "config BR2_PACKAGE_RXVT_UNICODE" package/rxvt-unicode/Config.in; exit 1; }
           echo "=========================================================="
 
           make linux-dirclean

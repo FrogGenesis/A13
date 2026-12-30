@@ -41,8 +41,6 @@ jobs:
 
           sed -i "s|^BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES=.*|BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES=\"$GITHUB_WORKSPACE/board/a13/linux.fragment\"|" .config
           make olddefconfig
-                    sed -i "s|^BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES=.*|BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES=\"$GITHUB_WORKSPACE/board/a13/linux.fragment\"|" .config
-          make olddefconfig
 
           echo "================ PATCH XTERM.MK FOR MOUSE ================"
           sed -i 's/--disable-mouse/--enable-mouse/g' package/xterm/xterm.mk

@@ -833,13 +833,26 @@ XVkbd.functionkey: false
 XVkbd.compact: true
 XVkbd.modalKeytop: true
 XVkbd.xtest: false
-XTerm*utf8: 1
-XTerm*locale: true
-XTerm*termName: xterm-256color
-XTerm*faceName: DejaVu Sans Mono
-XTerm*faceSize: 10
-XTerm*background: #141414
-XTerm*foreground: #e0e0e0
-XTerm*saveLines: 2000
-XTerm*allowSendEvents: true
+EOF
+
+mkdir -p "${TARGET_DIR}/root/.config/lxterminal"
+cat << 'EOF' > "${TARGET_DIR}/root/.config/lxterminal/lxterminal.conf"
+[general]
+fontname=DejaVu Sans Mono 10
+selchars=-A-Za-z0-9,./?%&#:_
+scrollback=2000
+bgcolor=#141414
+fgcolor=#e0e0e0
+disallowbold=false
+cursorblinks=false
+cursorunderline=false
+audiblebell=false
+tabpos=top
+geometry_columns=80
+geometry_rows=22
+hidescrollbar=false
+hidemenubar=false
+hideclosebutton=false
+disablef10=true
+disablealt=false
 EOF

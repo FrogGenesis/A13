@@ -844,4 +844,6 @@ XTerm*saveLines: 2000
 XTerm*allowSendEvents: true
 XTerm*backarrowKey: false
 XTerm*ttyModes: erase ^?
+XTerm*deleteIsDEL: true
+XTerm*VT100.Translations: #override <Key>BackSpace: string(0x7f)\n<Key>Delete: string(0x7f)
 EOF

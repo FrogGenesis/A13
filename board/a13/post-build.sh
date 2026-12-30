@@ -834,7 +834,7 @@ XVkbd.compact: true
 XVkbd.modalKeytop: true
 XVkbd.xtest: false
 XTerm*utf8: 1
-XTerm*locale: true
+XTerm*locale: false
 XTerm*termName: xterm-256color
 XTerm*faceName: DejaVu Sans Mono
 XTerm*faceSize: 10
@@ -842,4 +842,6 @@ XTerm*background: #141414
 XTerm*foreground: #e0e0e0
 XTerm*saveLines: 2000
 XTerm*allowSendEvents: true
+XTerm*backarrowKey: false
+XTerm*ttyModes: erase ^?
 EOF

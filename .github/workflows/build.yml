@@ -42,12 +42,6 @@ jobs:
           sed -i "s|^BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES=.*|BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES=\"$GITHUB_WORKSPACE/board/a13/linux.fragment\"|" .config
           make olddefconfig
 
-          echo "================ PATCH XTERM.MK FOR MOUSE ================"
-          sed -i '/\$(eval \$(autotools-package))/i XTERM_DEPENDENCIES += xlib_libXaw\nXTERM_CONF_OPTS += --enable-mouse --disable-dec-locator' package/xterm/xterm.mk
-          cat package/xterm/xterm.mk
-          echo "=========================================================="
-
-
           echo "================ CHECK JWM & X11 PACKAGES ================"
           grep -E "^BR2_PACKAGE_(JWM|XTERM|XVKBD)=y" .config
           echo "=========================================================="

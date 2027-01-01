@@ -29,9 +29,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /home/runner/.buildroot-ccache
-          key: br-ccache-a13-v3
+          key: br-ccache-a13-v4
           restore-keys: |
-            br-ccache-a13-v3
+            br-ccache-a13-v4
 
       - name: Prepare and Build
         run: |

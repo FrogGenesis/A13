@@ -43,9 +43,7 @@ jobs:
           make olddefconfig
 
           echo "================ PATCH XTERM.MK FOR MOUSE ================"
-          sed -i 's/--disable-mouse/--enable-mouse/g' package/xterm/xterm.mk
-          echo 'XTERM_DEPENDENCIES += xlib_libXaw' >> package/xterm/xterm.mk
-          echo 'XTERM_CONF_OPTS += --enable-mouse' >> package/xterm/xterm.mk
+          sed -i '/\$(eval \$(autotools-package))/i XTERM_DEPENDENCIES += xlib_libXaw\nXTERM_CONF_OPTS += --enable-mouse --disable-dec-locator' package/xterm/xterm.mk
           cat package/xterm/xterm.mk
           echo "=========================================================="
 

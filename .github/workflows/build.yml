@@ -70,8 +70,10 @@ jobs:
           make -j$(nproc) > build.log 2>&1
           rc=$?
           set -e
+
           echo "================ XTERM CONFIGURE CHECK ==================="
           grep -iE "mouse|locator" output/build/xterm-*/config.log | head -n 30 || true
+          strings output/target/usr/bin/xterm | grep -E "gin-press|allowMouseOps" || true
           echo "=========================================================="
 
           if [ "$rc" -ne 0 ]; then

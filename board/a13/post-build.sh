@@ -726,6 +726,7 @@ cat << 'EOF' > "${TARGET_DIR}/root/.xinitrc"
 #!/bin/sh
 export LANG=ru_RU.UTF-8
 export LC_ALL=ru_RU.UTF-8
+export ENV=/root/.profile
 [ -f /etc/TZ ] && export TZ=$(cat /etc/TZ)
 setxkbmap -layout "us,ru" -option "grp:ctrl_shift_toggle"
 xrdb -merge /root/.Xdefaults 2>/dev/null || true
@@ -848,4 +849,8 @@ XTerm*disallowedMouseOps:
 XTerm*backarrowKey: false
 XTerm*ttyModes: erase ^?
 XTerm*deleteIsDEL: true
+EOF
+cat << 'EOF' > "${TARGET_DIR}/root/.profile"
+export ENV=/root/.profile
+alias mc='mc -c -x'
 EOF

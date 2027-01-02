@@ -721,6 +721,21 @@ if [ -d "${STAGING_DIR}/usr/share/X11/locale" ]; then
     cp -a "${STAGING_DIR}/usr/share/X11/locale" "${TARGET_DIR}/usr/share/X11/"
 fi
 
+# Компактные подписи служебных клавиш и крупный шрифт 9x15bold в русской раскладке xvkbd
+if [ -f "${TARGET_DIR}/usr/share/X11/app-defaults/XVkbd-russian" ]; then
+    sed -i \
+      -e '/KeyLabels:/,$ s/BackSpace/Bksp/g' \
+      -e '/KeyLabels:/,$ s/Backspace/Bksp/g' \
+      -e '/KeyLabels:/,$ s/Escape/Esc/g' \
+      -e '/KeyLabels:/,$ s/Delete/Del/g' \
+      -e '/KeyLabels:/,$ s/Control/Ctrl/g' \
+      -e '/KeyLabels:/,$ s/Return/Ret/g' \
+      -e 's/space\.width: 80/space.width: 45/g' \
+      -e 's/letterFont:.*/letterFont: -misc-fixed-bold-r-normal--15-140-75-75-c-90-koi8-r/' \
+      -e 's/generalFont:.*/generalFont: -misc-fixed-medium-r-normal--14-130-75-75-c-70-koi8-r/' \
+      "${TARGET_DIR}/usr/share/X11/app-defaults/XVkbd-russian"
+fi
+
 # Автозапуск JWM при вызове startx
 cat << 'EOF' > "${TARGET_DIR}/root/.xinitrc"
 #!/bin/sh
@@ -824,11 +839,11 @@ EOF
 
 # Настройка кириллической раскладки, шрифтов и мыши для xvkbd и xterm
 cat << 'EOF' > "${TARGET_DIR}/root/.Xdefaults"
-XVkbd*Font: -misc-fixed-medium-r-normal--13-120-75-75-c-60-iso10646-1
-XVkbd*generalFont: -misc-fixed-medium-r-normal--13-120-75-75-c-60-iso10646-1
-XVkbd*letterFont: -misc-fixed-bold-r-normal--13-120-75-75-c-60-iso10646-1
+XVkbd*Font: -misc-fixed-medium-r-normal--14-130-75-75-c-70-iso10646-1
+XVkbd*generalFont: -misc-fixed-medium-r-normal--14-130-75-75-c-70-iso10646-1
+XVkbd*letterFont: -misc-fixed-bold-r-normal--15-140-75-75-c-90-iso10646-1
 XVkbd*specialFont: -misc-fixed-medium-r-normal--13-120-75-75-c-60-iso10646-1
-XVkbd*Command.internalWidth: 2
+XVkbd*Command.internalWidth: 1
 XVkbd*Command.internalHeight: 2
 XVkbd.keypad: false
 XVkbd.functionkey: false

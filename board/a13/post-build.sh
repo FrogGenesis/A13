@@ -837,12 +837,11 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
 </JWM>
 EOF
 
-# Настройка кириллической раскладки, шрифтов и мыши для xvkbd и xterm
 cat << 'EOF' > "${TARGET_DIR}/root/.Xdefaults"
-XVkbd*Font: -misc-fixed-medium-r-normal--14-130-75-75-c-70-iso10646-1
-XVkbd*generalFont: -misc-fixed-medium-r-normal--14-130-75-75-c-70-iso10646-1
-XVkbd*letterFont: -misc-fixed-bold-r-normal--15-140-75-75-c-90-iso10646-1
-XVkbd*specialFont: -misc-fixed-medium-r-normal--13-120-75-75-c-60-iso10646-1
+XVkbd*Font: -misc-fixed-bold-r-normal--15-140-75-75-c-90-iso8859-1
+XVkbd*generalFont: -misc-fixed-bold-r-normal--15-140-75-75-c-90-iso8859-1
+XVkbd*letterFont: -misc-fixed-bold-r-normal--15-140-75-75-c-90-iso8859-1
+XVkbd*specialFont: -misc-fixed-bold-r-normal--13-120-75-75-c-80-iso8859-1
 XVkbd*Command.internalWidth: 1
 XVkbd*Command.internalHeight: 2
 XVkbd.keypad: false

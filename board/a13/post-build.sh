@@ -731,8 +731,8 @@ if [ -f "${TARGET_DIR}/usr/share/X11/app-defaults/XVkbd-russian" ]; then
       -e '/KeyLabels:/,$ s/Control/Ctrl/g' \
       -e '/KeyLabels:/,$ s/Return/Ret/g' \
       -e 's/space\.width: 80/space.width: 45/g' \
-      -e 's/letterFont:.*/letterFont: -misc-fixed-bold-r-normal--15-140-75-75-c-90-koi8-r/' \
-      -e 's/generalFont:.*/generalFont: -misc-fixed-medium-r-normal--14-130-75-75-c-70-koi8-r/' \
+      -e 's/letterFont:.*/letterFont: -misc-fixed-medium-r-normal--15-140-75-75-c-90-koi8-r/' \
+      -e 's/generalFont:.*/generalFont: -misc-fixed-medium-r-normal--15-140-75-75-c-90-koi8-r/' \
       "${TARGET_DIR}/usr/share/X11/app-defaults/XVkbd-russian"
 fi
 

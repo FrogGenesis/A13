@@ -738,8 +738,8 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
 <?xml version="1.0" encoding="UTF-8"?>
 <JWM>
     <RootMenu onroot="123">
-        <Program label="Терминал">xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</Program>
-        <Program label="Midnight Commander">xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10 -e env TERM=xterm-256color mc -c</Program>
+        <Program label="Терминал">xterm -u8 -tn xterm-xfree86 -fa "DejaVu Sans Mono" -fs 10</Program>
+        <Program label="Midnight Commander">xterm -u8 -tn xterm-xfree86 -fa "DejaVu Sans Mono" -fs 10 -e env TERM=xterm-xfree86 mc -c -x</Program>
         <Separator/>
         <Menu label="Мультимедиа">
             <Program label="В разработке">true</Program>
@@ -760,7 +760,7 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
 
     <Tray x="0" y="-1" height="28" autohide="off">
         <TrayButton label="Меню">root:1</TrayButton>
-        <TrayButton label="Терминал">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</TrayButton>
+        <TrayButton label="Терминал">exec:xterm -u8 -tn xterm-xfree86 -fa "DejaVu Sans Mono" -fs 10</TrayButton>
         <TrayButton label="Клавиатура">exec:sh -c "killall xvkbd || xvkbd -geometry 800x200+0+252 -no-keypad -no-functionkey &amp;"</TrayButton>
         <TaskList maxwidth="200"/>
         <Pager/>
@@ -803,6 +803,7 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
             <Background>#2b5b84</Background>
         </Active>
     </MenuStyle>
+
     <!-- Горячие клавиши JWM -->
     <Key mask="A" key="Tab">nextstacked</Key>
     <Key mask="A" key="F4">close</Key>
@@ -811,16 +812,16 @@ cat << 'EOF' > "${TARGET_DIR}/root/.jwmrc"
     <Key mask="A" key="F6">minimize</Key>
     <Key mask="A" key="1">ldesktop</Key>
     <Key mask="A" key="2">rdesktop</Key>
-    <Key mask="CA" key="t">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</Key>
-    <Key mask="CA" key="Cyrillic_ie">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10</Key>
-    <Key mask="CA" key="m">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10 -e env TERM=xterm-256color mc -c</Key>
-    <Key mask="CA" key="Cyrillic_softsign">exec:xterm -u8 -tn xterm-256color -fa "DejaVu Sans Mono" -fs 10 -e env TERM=xterm-256color mc -c</Key>
+    <Key mask="CA" key="t">exec:xterm -u8 -tn xterm-xfree86 -fa "DejaVu Sans Mono" -fs 10</Key>
+    <Key mask="CA" key="Cyrillic_ie">exec:xterm -u8 -tn xterm-xfree86 -fa "DejaVu Sans Mono" -fs 10</Key>
+    <Key mask="CA" key="m">exec:xterm -u8 -tn xterm-xfree86 -fa "DejaVu Sans Mono" -fs 10 -e env TERM=xterm-xfree86 mc -c -x</Key>
+    <Key mask="CA" key="Cyrillic_softsign">exec:xterm -u8 -tn xterm-xfree86 -fa "DejaVu Sans Mono" -fs 10 -e env TERM=xterm-xfree86 mc -c -x</Key>
     <Key mask="CA" key="k">exec:sh -c "killall xvkbd || xvkbd -geometry 800x200+0+252 -no-keypad -no-functionkey &amp;"</Key>
     <Key mask="CA" key="Cyrillic_el">exec:sh -c "killall xvkbd || xvkbd -geometry 800x200+0+252 -no-keypad -no-functionkey &amp;"</Key>
 </JWM>
 EOF
 
-# Настройка кириллической раскладки и шрифтов для xvkbd и xterm
+# Настройка кириллической раскладки, шрифтов и мыши для xvkbd и xterm
 cat << 'EOF' > "${TARGET_DIR}/root/.Xdefaults"
 XVkbd*Font: -misc-fixed-medium-r-normal--13-120-75-75-c-60-iso10646-1
 XVkbd*generalFont: -misc-fixed-medium-r-normal--13-120-75-75-c-60-iso10646-1
@@ -835,13 +836,15 @@ XVkbd.modalKeytop: true
 XVkbd.xtest: false
 XTerm*utf8: 1
 XTerm*locale: false
-XTerm*termName: xterm-256color
+XTerm*termName: xterm-xfree86
 XTerm*faceName: DejaVu Sans Mono
 XTerm*faceSize: 10
 XTerm*background: #141414
 XTerm*foreground: #e0e0e0
 XTerm*saveLines: 2000
 XTerm*allowSendEvents: true
+XTerm*allowMouseOps: true
+XTerm*disallowedMouseOps:
 XTerm*backarrowKey: false
 XTerm*ttyModes: erase ^?
 XTerm*deleteIsDEL: true

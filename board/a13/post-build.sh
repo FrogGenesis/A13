@@ -721,7 +721,7 @@ if [ -d "${STAGING_DIR}/usr/share/X11/locale" ]; then
     cp -a "${STAGING_DIR}/usr/share/X11/locale" "${TARGET_DIR}/usr/share/X11/"
 fi
 
-# Компактные подписи служебных клавиш и крупный шрифт 9x15bold в русской раскладке xvkbd
+# Подписи служебных клавиш и шрифт в русской раскладке xvkbd
 if [ -f "${TARGET_DIR}/usr/share/X11/app-defaults/XVkbd-russian" ]; then
     sed -i \
       -e '/KeyLabels:/,$ s/BackSpace/Bksp/g' \
